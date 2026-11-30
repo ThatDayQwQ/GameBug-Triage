@@ -116,8 +116,23 @@ def get_bm25(collection_name: str) -> Bm25Index:
 
     Returns:
         缓存中的 Bm25Index；命中直接返回，未命中则拉取全量 chunk 现场构建。
-        注意缓存永不失效，见模块 docstring 与 _BM25_CACHE 注释。
+        注意：缓存原本永不失效，P3 起由 invalidate_bm25() 在案例写入后清理。
     """
     if collection_name not in _BM25_CACHE:
         _BM25_CACHE[collection_name] = Bm25Index(collection_name)
     return _BM25_CACHE[collection_name]
+
+
+def invalidate_bm25(collection_name: str) -> None:
+    """清掉某 collection 的 BM25 缓存，下次 get_bm25 时自动重建。
+
+    链路位置：api/cases.py  upsert 案例成功后调用（管理员纠正回流，P4 用）。
+
+    为什么必须有：原实现 _BM25_CACHE 是进程级永久缓存，只有「不存在才建」的逻辑。
+    新案例写进 Milvus 后，BM25 通道仍用旧索引检索，新案例永远进不了关键词召回，
+    除非重启进程——这是设计文档点名要修的真实 bug（案例闭环的关键一环）。
+
+    参数:
+        collection_name: 要失效的集合名，如 gamebug_bugcase。
+    """
+    _BM25_CACHE.pop(collection_name, None)

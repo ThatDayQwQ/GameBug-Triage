@@ -124,7 +124,8 @@ public class FeedbackServiceImpl extends ServiceImpl<BugTicketMapper, BugTicket>
         try {
             TriageRequest request = buildTriageRequest(ticket);
             TriageResponse ai = agentService.triage(request);
-            fillAiFields(ticket, ai);
+            // 把请求里用的分类版本一起写回，作为工单快照（降级时保持 null）
+            fillAiFields(ticket, ai, request.getTaxonomyVersion());
             ticket.setStatus("PENDING_REVIEW");
         } catch (Exception e) {
             log.warn("分诊失败，转人工队列 ticket={}", ticket.getTicketNo(), e);
@@ -192,12 +193,23 @@ public class FeedbackServiceImpl extends ServiceImpl<BugTicketMapper, BugTicket>
         return request;
     }
 
-    /** 把分诊建议写回工单：AI 字段 + 候选/证据 JSON + 优先级 */
-    private void fillAiFields(BugTicket ticket, TriageResponse ai) {
+    /**
+     * 把分诊建议写回工单：AI 字段 + 候选/证据 JSON + 优先级 + 分类版本快照。
+     *
+     * <p><b>关键行为</b>：taxonomyVersion 取分诊请求当时用的版本，存进工单做快照——
+     * 以后分类定义改了，也能知道这条工单当初是按哪版定义判的。
+     * 只在分诊成功时写入；降级时留 null（表示没跑过真实分诊）。
+     *
+     * @param ticket 待回写的工单
+     * @param ai 分诊结果
+     * @param taxonomyVersion 本次分诊使用的分类体系版本
+     */
+    private void fillAiFields(BugTicket ticket, TriageResponse ai, Integer taxonomyVersion) {
         ticket.setAiCategoryCode(ai.getCategoryCode());
         ticket.setAiCategoryName(ai.getCategoryName());
         ticket.setAiConfidence(ai.getConfidence());
         ticket.setAiReason(ai.getReason());
+        ticket.setTaxonomyVersion(taxonomyVersion);
         ticket.setDegraded(Boolean.TRUE.equals(ai.getDegraded()) ? 1 : 0);
         ticket.setReviewPriority(ai.getPriority() == null ? "NORMAL" : ai.getPriority());
         ticket.setCandidatesJson(toJson(ai.getCandidates()));

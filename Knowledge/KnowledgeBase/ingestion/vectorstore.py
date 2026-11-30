@@ -19,11 +19,13 @@ from .embeddings import embeddings
 MILVUS_URI = os.getenv("MILVUS_URI", "localhost:19530")
 
 
-def build_vs(collection_name: str) -> Milvus:
+def build_vs(collection_name: str, auto_id: bool = True) -> Milvus:
     """构建/打开一个 Milvus 集合句柄，供读写向量使用。
 
     Args:
         collection_name: 集合名（向量隔离单位）；不存在时由 Milvus 客户端创建。
+        auto_id: 主键是否由 Milvus 自动生成。**默认 True 保持现有文档入库链路行为不变**；
+                 案例库 gamebug_bugcase 必须传 False，才能用显式 case_id 做 upsert。
     Returns:
         配置好的 Milvus 实例：以全局 embeddings 作为 embedding_function，
         用 AUTOINDEX + COSINE 建索引、按 COSINE 检索。
@@ -37,7 +39,7 @@ def build_vs(collection_name: str) -> Milvus:
         embedding_function=embeddings,
         collection_name=collection_name,
         connection_args={"uri": MILVUS_URI},
-        auto_id=True,                 
+        auto_id=auto_id,
         index_params={"index_type": "AUTOINDEX", "metric_type": "COSINE"},
         search_params={"metric_type": "COSINE"},
         drop_old=False,               
@@ -71,3 +73,46 @@ async def store_chunks(chunks, *, doc_id, file_name, collection_name) -> None:
         [d.page_content for d in docs],
         metadatas=[d.metadata for d in docs],
     )
+
+
+def upsert_case(case_id: str, text: str, metadata: dict) -> None:
+    """按显式 case_id upsert 一条案例到 gamebug_bugcase（管理员纠正回流，P4 用）。
+
+    与 store_chunks 的区别：
+    - store_chunks 用 auto_id=True 追加，同一 doc_id 重复入库会堆重复向量；
+    - upsert_case 用 auto_id=False + 显式 case_id，同一案例再纠正会**覆盖**旧向量，
+      不堆重复——这正是「纠正后案例闭环」的要求。
+
+    参数:
+        case_id: 稳定主键，如 ticket_{工单id}，保证同一工单纠正多次仍是一条案例。
+        text: 案例正文（症状 + 场景 + 触发 + 最终分类），由 api/cases.py 拼好。
+        metadata: 至少含 category_code / source_type / title；retrieve 命中后据此还原来源。
+    """
+    vs = build_vs("gamebug_bugcase", auto_id=False)
+    doc = Document(page_content=text, metadata=metadata)
+    vs.upsert(ids=[str(case_id)], documents=[doc])
+
+
+async def seed_cases(cases: list[tuple[str, str, dict]]) -> int:
+    """首次建集合并批量灌种子案例（P3 案例库初始化用）。
+
+    build_vs 构造时不会自动创建 Milvus 集合（没传 embedding 数据），
+    所以首次必须用 aadd_texts + ids 触发建表；后续重复执行会追加同 id 案例，
+    Milvus 对重复主键的行为是覆盖，故本函数可重复跑。
+
+    <p>注意：aadd_texts 是协程，必须 await，否则"coroutine was never awaited"
+    会导致集合根本没建——P3 实测踩过这个坑。
+
+    参数:
+        cases: [(case_id, text, metadata), ...] 三元组列表。
+    返回:
+        实际写入条数。
+    """
+    if not cases:
+        return 0
+    vs = build_vs("gamebug_bugcase", auto_id=False)
+    ids = [str(c[0]) for c in cases]
+    texts = [c[1] for c in cases]
+    metadatas = [dict(c[2], case_id=str(c[0])) for c in cases]
+    await vs.aadd_texts(texts, metadatas=metadatas, ids=ids)
+    return len(cases)

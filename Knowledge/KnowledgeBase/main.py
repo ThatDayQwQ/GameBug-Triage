@@ -12,12 +12,24 @@ AI 能力层（解析分块、向量化、混合检索、Agent 流式生成）�
 from fastapi import FastAPI
 from .api.ingest import app as ingest_app
 from .api.chat import app as chat_app
+from .api.triage import app as triage_app
+from .api.cases import app as cases_app
 
 app = FastAPI(title="GameBug-Triage AI Service")
 # 挂载入库路由：POST /documents/ingest，Java 同步调用，回写 document.status
 app.include_router(ingest_app.router)
 # 挂载问答路由：POST /chat/stream，跨服务 SSE 流式返回
 app.include_router(chat_app.router)
+# 挂载分诊路由：POST /triage，Java 同步调用，返回分类建议（P3）
+app.include_router(triage_app.router)
+# 挂载案例回流路由：POST /index/cases，管理员纠正后 upsert 案例（P4）
+app.include_router(cases_app.router)
+
+
+@app.get("/healthz")
+def healthz():
+    """健康检查：Java 联调与脚本探测用，返回固定 ok。"""
+    return {"status": "ok"}
 
 # 直接运行本文件时用 uvicorn 起服务；0.0.0.0 便于容器/局域网访问
 if __name__ == "__main__":
