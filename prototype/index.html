@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameBug-Triage · 产品原型</title>
+  <link rel="stylesheet" href="assets/prototype.css" />
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="grid-bg"></div>
+  <main class="page-layer proto-index">
+    <div class="shell">
+      <div class="brand">
+        <div class="brand-mark">GT</div>
+        <div class="brand-text"><strong>GAMEBUG-TRIAGE</strong><span>PRODUCT PROTOTYPE / v0.1</span></div>
+      </div>
+      <h1>把「玩家乱选分类」<br />变成「AI 建议 + 人工确认」</h1>
+      <p class="lead">一个只覆盖「玩家提单 → 管理员确认分类」的游戏 Bug 智能分诊中间件。<br />本目录是纯静态高保真原型，所有页面可直接点击体验。</p>
+
+      <section class="proto-section">
+        <div class="proto-section-title"><span class="chip cyan">C 端</span> 玩家端 · 只需要登录和一张反馈表单</div>
+        <div class="proto-grid">
+          <a class="proto-card" href="user-login.html">
+            <div class="num">SCREEN / 01</div>
+            <h3>玩家登录</h3>
+            <p>游戏通行证账号登录。没有注册、没有多级菜单，登录后直接进入反馈表单。</p>
+            <div class="go">打开原型 →</div>
+          </a>
+          <a class="proto-card" href="feedback.html">
+            <div class="num">SCREEN / 02</div>
+            <h3>Bug 反馈表单</h3>
+            <p>标题、描述、平台、版本、自报分类，以及截图 / 视频合并上传。</p>
+            <div class="go">打开原型 →</div>
+          </a>
+          <a class="proto-card" href="feedback-success.html">
+            <div class="num">SCREEN / 03</div>
+            <h3>提交成功</h3>
+            <p>提交后展示工单号与「已提交」提示，给玩家明确的结束感。</p>
+            <div class="go">打开原型 →</div>
+          </a>
+        </div>
+      </section>
+
+      <section class="proto-section">
+        <div class="proto-section-title"><span class="chip lime">B 端</span> 管理端 · 队列 + AI 建议 + 一键确认 + 助手复审</div>
+        <div class="proto-grid">
+          <a class="proto-card" href="admin-login.html">
+            <div class="num">SCREEN / 04</div>
+            <h3>管理员登录</h3>
+            <p>运营/客服独立登录入口，与玩家账号完全隔离。</p>
+            <div class="go">打开原型 →</div>
+          </a>
+          <a class="proto-card" href="admin.html">
+            <div class="num">SCREEN / 05</div>
+            <h3>分诊工作台</h3>
+            <p>待审队列、居中详情弹窗、玩家自报 vs AI 建议、附件灯箱、采纳 / 纠正。</p>
+            <div class="go">打开原型 →</div>
+          </a>
+          <a class="proto-card" href="confirmed.html">
+            <div class="num">SCREEN / 06</div>
+            <h3>已确认工单</h3>
+            <p>只读存档，展示最终分类、确认人、确认时间；可查看当时的 AI 建议。</p>
+            <div class="go">打开原型 →</div>
+          </a>
+          <a class="proto-card" href="taxonomy.html">
+            <div class="num">SCREEN / 07</div>
+            <h3>分类体系</h3>
+            <p>8 领域 27 类 CRUD：新增 / 编辑 / 删除，含定义、关键词、正例、易混反例。</p>
+            <div class="go">打开原型 →</div>
+          </a>
+          <a class="proto-card" href="documents.html">
+            <div class="num">SCREEN / 08</div>
+            <h3>知识库文档</h3>
+            <p>文档上传、列表、详情与下载；状态、分块数与所属知识库一目了然。</p>
+            <div class="go">打开原型 →</div>
+          </a>
+          <a class="proto-card" href="assistant.html">
+            <div class="num">SCREEN / 09</div>
+            <h3>AI 复审助手</h3>
+            <p>内嵌管理端右侧的会话式知识库问答；从工单详情进入时首次提问自动附带工单上下文。</p>
+            <div class="go">打开原型 →</div>
+          </a>
+          <div class="proto-card" style="opacity:.55">
+            <div class="num">SCREEN / 10</div>
+            <h3>效果统计</h3>
+            <p>P2 规划：建议采纳率、纠正率、单票确认耗时等指标看板。</p>
+            <div class="go" style="color:var(--muted-2)">暂未制作 →</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="hero-foot" style="margin-top:52px">
+        <span>GAMEBUG-TRIAGE / PRODUCT PROTOTYPE</span>
+        <span>纯静态 HTML · 无外部依赖 · 可直接双击打开</span>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

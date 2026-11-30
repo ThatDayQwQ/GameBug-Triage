@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知识库文档 · GameBug-Triage</title>
+  <link rel="stylesheet" href="assets/prototype.css" />
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="page-layer admin-page">
+    <aside class="rail">
+      <a class="brand" href="index.html">
+        <div class="brand-mark">GT</div>
+        <div class="brand-text"><strong>TRIAGE OPS</strong><span>GAMEBUG MIDDLEWARE</span></div>
+      </a>
+      <nav>
+        <a href="admin.html"><span class="ico">▣</span> 待审工单</a>
+        <a href="confirmed.html"><span class="ico">◷</span> 已确认</a>
+        <a href="taxonomy.html"><span class="ico">⌘</span> 分类体系</a>
+        <a class="active" href="documents.html"><span class="ico">▤</span> 知识库文档</a>
+        <a href="assistant.html"><span class="ico">✦</span> AI 复审助手</a>
+        <a class="disabled" href="#" onclick="return false"><span class="ico">▥</span> 效果统计 <span class="chip" style="margin-left:auto;padding:2px 6px;font-size:8px">P2</span></a>
+      </nav>
+      <div class="rail-foot">
+        <div class="rail-user">
+          <div class="avatar">AD</div>
+          <div class="meta"><strong id="admin-name">admin</strong><span>运营管理员</span></div>
+          <a class="logout" href="admin-login.html">退出</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1>知识库文档</h1>
+          <div class="sub">上传文档后自动解析并加入知识库 · 处理进度一目了然</div>
+        </div>
+        <div class="spacer"></div>
+        <div class="search"><span>⌕</span><input id="doc-search" placeholder="搜索文档名 / 文件名 / 集合" /></div>
+        <button class="btn btn-primary btn-sm" id="btn-upload-doc">＋ 上传文档</button>
+      </header>
+
+      <div class="admin-content">
+        <section class="ticket-list">
+          <div class="stats">
+            <div class="stat-card accent">
+              <div class="label">文档总数 <span>TOTAL</span></div>
+              <div class="value"><span id="stat-doc-total">6</span><em>份</em></div>
+            </div>
+            <div class="stat-card accent-lime">
+              <div class="label">入库成功 <span>SUCCESS</span></div>
+              <div class="value"><span id="stat-doc-success">4</span><em>份</em></div>
+            </div>
+            <div class="stat-card accent-orange">
+              <div class="label">处理中 <span>PROCESSING</span></div>
+              <div class="value"><span id="stat-doc-processing">1</span><em>份</em></div>
+            </div>
+            <div class="stat-card" style="--accent:var(--red)">
+              <div class="label">入库失败 <span>FAILED</span></div>
+              <div class="value" style="color:var(--red)"><span id="stat-doc-failed">1</span><em>份</em></div>
+            </div>
+          </div>
+
+          <div class="list-toolbar">
+            <button class="filter-pill active" data-filter="all">全部</button>
+            <button class="filter-pill" data-filter="success">成功</button>
+            <button class="filter-pill" data-filter="processing">处理中</button>
+            <button class="filter-pill" data-filter="failed">失败</button>
+            <div class="spacer"></div>
+            <span class="muted" style="font-size:11px" id="doc-count">共 6 份文档</span>
+          </div>
+
+          <div class="doc-head">
+            <span>文档</span><span>类型</span><span>知识库集合</span><span>状态</span><span>分块数</span><span>上传时间</span><span>操作</span>
+          </div>
+          <div id="doc-rows"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 上传文档弹窗 -->
+  <div class="modal-overlay" id="upload-modal" role="dialog" aria-modal="true" aria-label="上传知识库文档">
+    <div class="modal-dialog cat-dialog" style="width:min(620px,94vw)">
+      <div class="modal-head">
+        <div class="mh-icon">↑</div>
+        <div class="mh-title">
+          <div class="tno">DOCUMENT INGEST</div>
+          <h2>上传知识库文档</h2>
+        </div>
+        <button class="mh-close" id="btn-upload-close" type="button" title="关闭 (Esc)">×</button>
+      </div>
+      <div class="cat-form-body">
+        <div class="upload-zone doc-upload-zone" id="doc-upload-zone">
+          <div class="upload-icon">↑</div>
+          <strong>拖拽文档到这里，或点击选择文件</strong>
+          <small>支持 PDF / DOCX / MD / TXT，单个文件不超过 50MB</small>
+        </div>
+        <input id="doc-file-input" type="file" accept=".pdf,.docx,.md,.txt" style="display:none" />
+        <div class="selected-file" id="selected-file">
+          <div class="file-ico" id="file-ico">PDF</div>
+          <div class="file-meta">
+            <strong id="file-name">—</strong>
+            <small id="file-size">—</small>
+          </div>
+          <button class="remove-file" id="remove-file" type="button">×</button>
+        </div>
+        <div class="field" style="margin-top:16px;margin-bottom:0">
+          <label>目标知识库集合</label>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="doc-collection">gamebug_kb</span>
+            <span class="muted" style="font-size:11px">当前默认知识库</span>
+          </div>
+        </div>
+        <div class="doc-upload-tip">上传后将自动解析文档并加入知识库，处理完成后可在列表中查看分块数量。</div>
+      </div>
+      <div class="modal-foot">
+        <span class="muted" style="font-size:11px;margin-right:auto">单文件 ≤ 50MB</span>
+        <button class="btn btn-ghost btn-sm" id="btn-upload-cancel">取消</button>
+        <button class="btn btn-primary btn-sm" id="btn-upload-submit">开始上传</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 文档详情弹窗 -->
+  <div class="modal-overlay" id="doc-detail-modal" role="dialog" aria-modal="true" aria-label="文档详情">
+    <div class="modal-dialog cat-dialog" style="width:min(620px,94vw)">
+      <div class="modal-head">
+        <div class="mh-icon" style="background:linear-gradient(135deg,#0e7c86,#19a0a8)" id="detail-doc-ico">PDF</div>
+        <div class="mh-title">
+          <div class="tno" id="detail-doc-id">DOC-1001</div>
+          <h2 id="detail-doc-title">文档标题</h2>
+        </div>
+        <button class="mh-close" id="btn-detail-close" type="button" title="关闭 (Esc)">×</button>
+      </div>
+      <div class="cat-form-body" id="doc-detail-body"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost btn-sm" id="btn-detail-close2">关闭</button>
+        <button class="btn btn-primary btn-sm" id="btn-download-doc">⤓ 下载文档</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script>
+    const DOCS = [
+      { id:'DOC-1001', title:'游戏 Bug 分类标准 v3', fileName:'bug-taxonomy-v3.pdf', type:'PDF', size:'2.4 MB', sizeBytes:2516582,
+        collection:'gamebug_kb', status:'SUCCESS', chunks:38, time:'2026-11-29 18:20' },
+      { id:'DOC-1002', title:'常见玩家问题 FAQ（2026Q4）', fileName:'faq-2026q4.docx', type:'DOCX', size:'860 KB', sizeBytes:880640,
+        collection:'gamebug_kb', status:'SUCCESS', chunks:52, time:'2026-11-29 16:05' },
+      { id:'DOC-1003', title:'1.8.3 版本已知问题清单', fileName:'known-issues-1.8.3.md', type:'MD', size:'18 KB', sizeBytes:18432,
+        collection:'gamebug_bugcase', status:'PROCESSING', chunks:0, time:'2026-11-29 21:40' },
+      { id:'DOC-1004', title:'客服话术模板', fileName:'cs-script-v2.txt', type:'TXT', size:'34 KB', sizeBytes:34816,
+        collection:'gamebug_kb', status:'SUCCESS', chunks:21, time:'2026-11-28 11:12' },
+      { id:'DOC-1005', title:'1.8.2 版本更新公告', fileName:'release-1.8.2.pdf', type:'PDF', size:'1.1 MB', sizeBytes:1153434,
+        collection:'gamebug_kb', status:'FAILED', chunks:0, time:'2026-11-28 09:30' },
+      { id:'DOC-1006', title:'支付问题处理规范', fileName:'payment-handbook.docx', type:'DOCX', size:'420 KB', sizeBytes:430080,
+        collection:'gamebug_kb', status:'SUCCESS', chunks:17, time:'2026-11-27 17:44' }
+    ];
+
+    let filter = 'all', query = '', selectedFile = null;
+
+    const statusText = { SUCCESS:'入库成功', PROCESSING:'处理中', FAILED:'入库失败' };
+    const statusClass = { SUCCESS:'success', PROCESSING:'processing', FAILED:'failed' };
+
+    function formatSize(bytes) {
+      if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+      return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    }
+
+    function renderDocs() {
+      const list = DOCS.filter(d => {
+        if (filter !== 'all' && d.status !== filter.toUpperCase()) return false;
+        if (query && !(`${d.title} ${d.fileName} ${d.collection}`.toLowerCase().includes(query.toLowerCase()))) return false;
+        return true;
+      });
+      Proto.$('#doc-rows').innerHTML = list.map(d => `
+        <div class="doc-row" data-id="${d.id}" onclick="openDocDetail('${d.id}')">
+          <span class="doc-name"><strong>${d.title}</strong><small>${d.fileName}</small></span>
+          <span class="doc-type">${d.type}</span>
+          <span class="doc-collection">${d.collection}</span>
+          <span class="doc-status ${statusClass[d.status]}">${statusText[d.status]}</span>
+          <span class="doc-chunks">${d.chunks > 0 ? d.chunks : '—'}</span>
+          <span class="doc-time">${d.time}</span>
+          <span><button class="doc-action-btn" onclick="event.stopPropagation();openDocDetail('${d.id}')">详情</button></span>
+        </div>`).join('');
+      Proto.$('#doc-count').textContent = `共 ${list.length} 份文档`;
+      const success = DOCS.filter(d => d.status === 'SUCCESS').length;
+      const processing = DOCS.filter(d => d.status === 'PROCESSING').length;
+      const failed = DOCS.filter(d => d.status === 'FAILED').length;
+      Proto.$('#stat-doc-total').textContent = DOCS.length;
+      Proto.$('#stat-doc-success').textContent = success;
+      Proto.$('#stat-doc-processing').textContent = processing;
+      Proto.$('#stat-doc-failed').textContent = failed;
+    }
+
+    let detailDocId = null;
+    function openDocDetail(id) {
+      const d = DOCS.find(x => x.id === id);
+      if (!d) return;
+      detailDocId = id;
+      Proto.$('#detail-doc-ico').textContent = d.type;
+      Proto.$('#detail-doc-id').textContent = d.id;
+      Proto.$('#detail-doc-title').textContent = d.title;
+      Proto.$('#doc-detail-body').innerHTML = `
+        <div class="doc-detail-banner">
+          <div class="doc-ico">${d.type}</div>
+          <div><h3>${d.title}</h3><p>${d.fileName} · ${d.size}</p></div>
+        </div>
+        <div class="doc-detail-grid">
+          <div class="doc-detail-item"><div class="k">文档 ID</div><div class="v">${d.id}</div></div>
+          <div class="doc-detail-item"><div class="k">文件类型</div><div class="v">${d.type}</div></div>
+          <div class="doc-detail-item"><div class="k">文件大小</div><div class="v">${d.size}</div></div>
+          <div class="doc-detail-item"><div class="k">所属知识库集合</div><div class="v">${d.collection}</div></div>
+          <div class="doc-detail-item"><div class="k">入库状态</div><div class="v"><span class="doc-status ${statusClass[d.status]}">${statusText[d.status]}</span></div></div>
+          <div class="doc-detail-item"><div class="k">分块数量</div><div class="v">${d.chunks > 0 ? d.chunks + ' 块' : '—'}</div></div>
+          <div class="doc-detail-item"><div class="k">上传时间</div><div class="v">${d.time}</div></div>
+          <div class="doc-detail-item"><div class="k">处理状态</div><div class="v">${d.status === 'SUCCESS' ? '已完成' : d.status === 'PROCESSING' ? '处理中' : '未完成'}</div></div>
+        </div>
+        <div class="doc-detail-note">${d.status === 'FAILED' ? '该文档处理失败，请重新上传或联系管理员。' : d.status === 'PROCESSING' ? '文档正在解析处理中，完成后会自动加入知识库。' : '该文档已成功加入知识库，可在 AI 复审助手中被检索到。'}</div>`;
+      Proto.$('#doc-detail-modal').classList.add('show');
+      document.body.style.overflow = 'hidden';
+      Proto.$('#btn-detail-close').focus();
+    }
+    function closeDocDetail() {
+      Proto.$('#doc-detail-modal').classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    function downloadDoc() {
+      const d = DOCS.find(x => x.id === detailDocId);
+      if (!d) return;
+      // 原型模拟：真实实现是 window.open(document.fileUrl) 或 <a href=fileUrl download>
+      // 这里用 Blob 生成占位文件，确保点击后能触发浏览器下载并带上真实文件名
+      const content = `GameBug-Triage 知识库文档\n\n文档：${d.title}\n文件名：${d.fileName}\n文档 ID：${d.id}\n所属知识库：${d.collection}\n\n该文件为原型演示占位内容。`;
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = d.fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+      Proto.toast('已开始下载：' + d.fileName);
+    }
+
+    /* ---------- 上传 ---------- */
+    function openUpload() {
+      selectedFile = null;
+      Proto.$('#doc-file-input').value = '';
+      Proto.$('#selected-file').classList.remove('show');
+      Proto.$('#doc-upload-zone').classList.remove('has-file');
+      Proto.$('#upload-modal').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeUpload() {
+      Proto.$('#upload-modal').classList.remove('show');
+      document.body.style.overflow = '';
+    }
+    function chooseFile(file) {
+      if (!file) return;
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (!['pdf','docx','md','txt'].includes(ext)) { Proto.toast('仅支持 PDF / DOCX / MD / TXT'); return; }
+      if (file.size > 50 * 1024 * 1024) { Proto.toast('文件超过 50MB'); return; }
+      selectedFile = file;
+      Proto.$('#file-ico').textContent = ext.toUpperCase();
+      Proto.$('#file-name').textContent = file.name;
+      Proto.$('#file-size').textContent = formatSize(file.size);
+      Proto.$('#selected-file').classList.add('show');
+      Proto.$('#doc-upload-zone').classList.add('has-file');
+    }
+    function submitUpload() {
+      if (!selectedFile) { Proto.toast('请先选择要上传的文档'); return; }
+      const btn = Proto.$('#btn-upload-submit');
+      Proto.setLoading(btn, '上传中…');
+      setTimeout(() => {
+        const ext = (selectedFile.name.split('.').pop() || '').toUpperCase();
+        const doc = {
+          id: 'DOC-' + (1000 + DOCS.length + 1),
+          title: selectedFile.name.replace(/\.[^.]+$/, ''),
+          fileName: selectedFile.name,
+          type: ext,
+          size: formatSize(selectedFile.size),
+          sizeBytes: selectedFile.size,
+          collection: 'gamebug_kb',
+          status: 'PROCESSING',
+          chunks: 0,
+          time: new Date().toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '-')
+        };
+        DOCS.unshift(doc);
+        renderDocs();
+        closeUpload();
+        Proto.toast('文档已上传，正在解析并加入知识库');
+        setTimeout(() => {
+          doc.status = 'SUCCESS';
+          doc.chunks = Math.floor(8 + Math.random() * 40);
+          renderDocs();
+          Proto.toast(`${doc.title} 入库成功，共 ${doc.chunks} 块`);
+        }, 1800);
+        const restore = () => { btn.classList.remove('loading'); btn.disabled = false; btn.textContent = '开始上传'; };
+        restore();
+      }, 600);
+    }
+
+    Proto.$('#doc-upload-zone').addEventListener('click', () => Proto.$('#doc-file-input').click());
+    Proto.$('#doc-file-input').addEventListener('change', e => chooseFile(e.target.files[0]));
+    Proto.$('#doc-upload-zone').addEventListener('dragover', e => { e.preventDefault(); Proto.$('#doc-upload-zone').style.borderColor = 'rgba(14,124,134,.55)'; });
+    Proto.$('#doc-upload-zone').addEventListener('dragleave', e => { e.preventDefault(); Proto.$('#doc-upload-zone').style.borderColor = ''; });
+    Proto.$('#doc-upload-zone').addEventListener('drop', e => { e.preventDefault(); Proto.$('#doc-upload-zone').style.borderColor = ''; chooseFile(e.dataTransfer.files[0]); });
+    Proto.$('#remove-file').addEventListener('click', e => { e.stopPropagation(); selectedFile = null; Proto.$('#selected-file').classList.remove('show'); Proto.$('#doc-upload-zone').classList.remove('has-file'); });
+    Proto.$('#btn-upload-doc').addEventListener('click', openUpload);
+    Proto.$('#btn-upload-close').addEventListener('click', closeUpload);
+    Proto.$('#btn-upload-cancel').addEventListener('click', closeUpload);
+    Proto.$('#btn-upload-submit').addEventListener('click', submitUpload);
+    Proto.$('#upload-modal').addEventListener('click', e => { if (e.target === Proto.$('#upload-modal')) closeUpload(); });
+    Proto.$('#doc-detail-modal').addEventListener('click', e => { if (e.target === Proto.$('#doc-detail-modal')) closeDocDetail(); });
+    Proto.$('#btn-detail-close').addEventListener('click', closeDocDetail);
+    Proto.$('#btn-detail-close2').addEventListener('click', closeDocDetail);
+    Proto.$('#btn-download-doc').addEventListener('click', downloadDoc);
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (Proto.$('#upload-modal').classList.contains('show')) closeUpload();
+      else if (Proto.$('#doc-detail-modal').classList.contains('show')) closeDocDetail();
+    });
+
+    Proto.$('#doc-search').addEventListener('input', e => { query = e.target.value.trim(); renderDocs(); });
+    Proto.$$('.filter-pill').forEach(btn => btn.addEventListener('click', () => {
+      Proto.$$('.filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); filter = btn.dataset.filter; renderDocs();
+    }));
+    Proto.$('#admin-name').textContent = localStorage.getItem('gbt_admin') || 'admin';
+    renderDocs();
+  </script>
+</body>
+</html>

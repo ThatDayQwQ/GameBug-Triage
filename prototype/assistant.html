@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 复审助手 · GameBug-Triage</title>
+  <link rel="stylesheet" href="assets/prototype.css" />
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="page-layer admin-page">
+    <aside class="rail">
+      <a class="brand" href="index.html">
+        <div class="brand-mark">GT</div>
+        <div class="brand-text"><strong>TRIAGE OPS</strong><span>GAMEBUG MIDDLEWARE</span></div>
+      </a>
+      <nav>
+        <a href="admin.html"><span class="ico">▣</span> 待审工单</a>
+        <a href="confirmed.html"><span class="ico">◷</span> 已确认</a>
+        <a href="taxonomy.html"><span class="ico">⌘</span> 分类体系</a>
+        <a href="documents.html"><span class="ico">▤</span> 知识库文档</a>
+        <a class="active" href="assistant.html"><span class="ico">✦</span> AI 复审助手</a>
+        <a class="disabled" href="#" onclick="return false"><span class="ico">▤</span> 效果统计 <span class="chip" style="margin-left:auto;padding:2px 6px;font-size:8px">P2</span></a>
+      </nav>
+      <div class="rail-foot">
+        <div class="rail-user">
+          <div class="avatar">AD</div>
+          <div class="meta"><strong id="admin-name">admin</strong><span>运营管理员</span></div>
+          <a class="logout" href="admin-login.html">退出</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1>✦ AI 复审助手</h1>
+          <div class="sub">基于分类体系与历史工单的智能对话 · 会话独立保存</div>
+        </div>
+        <div class="spacer"></div>
+        <span class="chip cyan">知识库增强</span>
+        <span class="chip">分类体系 + 历史工单</span>
+        <a class="btn btn-ghost btn-sm" href="admin.html">← 返回工作台</a>
+      </header>
+
+      <div class="admin-content">
+        <div class="assistant-workspace">
+          <aside class="assistant-side">
+            <button class="new-chat-btn" id="btn-new-chat">＋ 新建对话</button>
+            <ul class="session-list" id="session-list"></ul>
+            <div class="side-foot">
+              <span class="muted" style="font-size:10px">会话保存在本地 · 刷新不丢失</span>
+            </div>
+          </aside>
+
+          <section class="assistant-main">
+            <div class="chat-scroll" id="chat-scroll">
+              <div class="chat-empty" id="chat-empty">
+                <div class="big">有什么可以帮你复审的？</div>
+                <div>分类边界拿不准时，直接问 AI。它会检索分类体系与历史工单来回答。</div>
+                <div class="quick-questions" id="quick-qs"></div>
+              </div>
+              <div id="chat-messages"></div>
+            </div>
+
+            <div class="chat-input-wrap">
+              <div class="context-chip" id="context-chip">
+                <span class="pin">📎</span>
+                <span>首次提问将附带工单 <b id="context-ticket">T202611290001</b> 的详情，发送后此提示消失</span>
+              </div>
+              <div class="chat-input-row">
+                <textarea class="chat-input" id="chat-input" rows="1" placeholder="输入你的问题，回车发送（Shift+Enter 换行）…"></textarea>
+                <button class="btn btn-primary chat-send" id="btn-send">发送</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script>
+    const SESSIONS_KEY = 'gbt_assistant_sessions';
+    let sessions = JSON.parse(localStorage.getItem(SESSIONS_KEY) || '[]');
+    let currentSession = null;
+    let messages = [];
+
+    function saveSessions() { localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions)); }
+    function newSession(title) {
+      const s = { id: 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2,6), title: title || '新对话' };
+      sessions.unshift(s); currentSession = s.id; messages = [];
+      saveSessions(); renderSessions(); renderMessages();
+    }
+    function renderSessions() {
+      Proto.$('#session-list').innerHTML = sessions.map(s => `
+        <li class="${s.id === currentSession ? 'active' : ''}" onclick="switchSession('${s.id}')">
+          <span class="stitle">✦ ${s.title}</span>
+          <span class="sdel" onclick="event.stopPropagation();delSession('${s.id}')">×</span>
+        </li>`).join('');
+    }
+    function switchSession(id) {
+      currentSession = id;
+      const s = sessions.find(x => x.id === id);
+      messages = (s && s.messages) || [];
+      renderSessions(); renderMessages();
+    }
+    function delSession(id) {
+      sessions = sessions.filter(x => x.id !== id);
+      if (currentSession === id) { currentSession = null; messages = []; }
+      saveSessions(); renderSessions(); renderMessages();
+    }
+    function persistMessages() {
+      const s = sessions.find(x => x.id === currentSession);
+      if (s) { s.messages = messages; saveSessions(); }
+    }
+
+    const params = new URLSearchParams(location.search);
+    const ticketId = params.get('ticketId');
+    const TICKET_CONTEXT = {
+      ticketNo: ticketId || 'T202611290001', title: '副本加载到 90% 黑屏', player: 'player01',
+      platform: 'Android 1.8.3', playerCategory: '卡顿/掉帧', aiCategory: '闪退/崩溃',
+      confidence: 92, reason: '副本加载阶段黑屏且重进无效，历史同类工单最终归为客户端崩溃。'
+    };
+    let contextPending = !!ticketId;
+
+    function renderContextChip() {
+      Proto.$('#context-chip').classList.toggle('show', contextPending);
+      Proto.$('#context-ticket').textContent = TICKET_CONTEXT.ticketNo;
+    }
+    function buildContextText() {
+      const t = TICKET_CONTEXT;
+      return `【当前复审工单】\n工单号：${t.ticketNo}\n标题：${t.title}\n玩家：${t.player} · ${t.platform}\n玩家自报：${t.playerCategory}\nAI 建议：${t.aiCategory}（${t.confidence}%）\nAI 理由：${t.reason}\n【我的问题】\n`;
+    }
+
+    const QUICK = ['CLIENT_CRASH 和 CLIENT_LAG 怎么区分？', '历史上副本黑屏类问题最终怎么分类？', '玩家自报分类不可信时怎么判断？'];
+    Proto.$('#quick-qs').innerHTML = QUICK.map(q => `<button class="quick-q" onclick="askQuick('${q}')">${q}</button>`).join('');
+    function askQuick(q) { Proto.$('#chat-input').value = q; send(); }
+
+    function mockReply(question) {
+      const q = question.toLowerCase();
+      if (q.includes('crash') || q.includes('lag') || q.includes('区分') || q.includes('卡顿') || q.includes('崩溃')) {
+        return { text: 'CLIENT_CRASH（闪退/崩溃）与 CLIENT_LAG（卡顿/掉帧）的核心区别在于「客户端进程是否退出」：\n\n• 闪退/崩溃：进程异常退出、黑屏后回桌面、无响应后崩溃——「游戏没了」。\n• 卡顿/掉帧：画面掉帧、操作延迟，但游戏仍在运行——「游戏还在，只是不流畅」。\n\n本单描述为「加载到 90% 黑屏、退出重进无效」，符合加载阶段崩溃，因此建议 CLIENT_CRASH。',
+          cite: '依据：分类定义 CLIENT_CRASH / CLIENT_LAG；相似案例 T202510120088（副本加载黑屏 → CLIENT_CRASH）' };
+      }
+      if (q.includes('历史') || q.includes('副本') || q.includes('黑屏') || q.includes('怎么分类')) {
+        return { text: '检索到 2 条与「副本加载黑屏」高度相似的历史工单，最终分类均为 CLIENT_CRASH：\n\n• T202510120088（相似度 0.89）：进入深渊回廊加载 90% 黑屏，红米 K60 必现 → CLIENT_CRASH\n• T202511030114（相似度 0.84）：1.8.3 更新后部分 Android 机型副本加载闪退 → CLIENT_CRASH\n\n结合本单机型与版本，倾向判定为客户端崩溃。',
+          cite: '依据：知识库历史案例 Top-2（相似度排序）' };
+      }
+      if (q.includes('自报') || q.includes('不可信') || q.includes('玩家')) {
+        return { text: '玩家自报分类只是线索，系统会主动纠正不准确的自报：\n\n• 规则上，系统会明确把玩家分类视为线索，以症状证据为准。\n• 本单玩家自报「卡顿/掉帧」，但症状是黑屏且重进无效，AI 纠正为「闪退/崩溃」。\n• 管理员最终确认时，若同意 AI 建议则一键采纳；若不同意则纠正，纠正结果会回流为新的检索案例。',
+          cite: '依据：分诊规则 + 反馈闭环' };
+      }
+      if (q.includes('其他') || q.includes('OTHER') || q.includes('边界')) {
+        return { text: '当工单描述过短、症状模糊，或同时像两个分类且证据不足时，AI 会判为 OTHER 并降低置信度，工单会被标红优先转人工审核，不会硬猜一个分类。',
+          cite: '依据：分类体系 OTHER 定义 + 置信度路由规则' };
+      }
+      return { text: '我基于分类体系（8 领域 27 类）与历史已确认工单来回答。你可以问我：\n\n• 某两个分类怎么区分\n• 历史上类似问题最终怎么分类\n• 玩家自报不可信时怎么判断\n\n如果是具体工单复审，可以从工单详情点「AI 复审助手」进来，首次提问会自动带上该工单上下文。',
+        cite: '依据：AI 复审助手使用说明' };
+    }
+
+    function renderMessages() {
+      const box = Proto.$('#chat-messages');
+      Proto.$('#chat-empty').style.display = messages.length ? 'none' : 'block';
+      box.innerHTML = messages.map(m => `
+        <div class="chat-msg ${m.role}">
+          <div class="cav">${m.role === 'user' ? '我' : '✦'}</div>
+          <div class="bubble">${m.content}${m.cite ? `<span class="cite">${m.cite}</span>` : ''}</div>
+        </div>`).join('');
+      const sc = Proto.$('#chat-scroll');
+      sc.scrollTop = sc.scrollHeight;
+    }
+
+    function send() {
+      const input = Proto.$('#chat-input');
+      const raw = input.value.trim();
+      if (!raw) return;
+      if (!currentSession) newSession(raw.slice(0, 16));
+
+      let question = raw;
+      if (contextPending) {
+        question = buildContextText() + raw;
+        contextPending = false;
+        renderContextChip();
+        history.replaceState({}, '', location.pathname);
+      }
+
+      messages.push({ role: 'user', content: raw });
+      persistMessages(); renderMessages();
+      input.value = ''; input.style.height = 'auto';
+
+      const btn = Proto.$('#btn-send');
+      btn.classList.add('loading'); btn.disabled = true;
+      setTimeout(() => {
+        const reply = mockReply(raw);
+        messages.push({ role: 'ai', content: reply.text, cite: reply.cite });
+        const s = sessions.find(x => x.id === currentSession);
+        if (s && messages.length === 2) s.title = raw.slice(0, 16);
+        persistMessages(); renderSessions(); renderMessages();
+        btn.classList.remove('loading'); btn.disabled = false;
+      }, 900);
+    }
+
+    Proto.$('#btn-send').addEventListener('click', send);
+    Proto.$('#chat-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+    });
+    Proto.$('#chat-input').addEventListener('input', e => {
+      e.target.style.height = 'auto';
+      e.target.style.height = Math.min(e.target.scrollHeight, 140) + 'px';
+    });
+    Proto.$('#btn-new-chat').addEventListener('click', () => newSession());
+
+    Proto.$('#admin-name').textContent = localStorage.getItem('gbt_admin') || 'admin';
+    if (!sessions.length) newSession('新对话');
+    else { currentSession = sessions[0].id; messages = sessions[0].messages || []; }
+    renderSessions(); renderMessages(); renderContextChip();
+  </script>
+</body>
+</html>

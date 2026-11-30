@@ -1,0 +1,136 @@
+# ============================================================
+# 敏感信息 / 本地配置 (最高优先级, 绝不能入库)
+# ============================================================
+# 本地 profile 配置, 含明文数据库密码 / OSS AK-SK / JWT 密钥
+src/main/resources/application-local.yml
+
+# 环境变量文件 (Knowledge/.env.example 是模板, 会入库; 真实 .env 不入库)
+**/.env
+**/.env.local
+.env.connection
+
+# 证书 / 私钥 / 凭据
+*.pem
+*.key
+*.p12
+*.jks
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+
+# 日志
+*.log
+logs/
+
+# ============================================================
+# 构建产物
+# ============================================================
+HELP.md
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Maven 杂项 (版本发布插件 / shade 插件产物)
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# ============================================================
+# IDE
+# ============================================================
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+
+### VS Code ###
+.vscode/
+
+### Eclipse / STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# ============================================================
+# Python (Knowledge/ 子项目)
+# ============================================================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+Knowledge/venv/
+Knowledge/__pycache__/
+Knowledge/**/*.pyc
+
+# ============================================================
+# OS / 编辑器临时文件
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# ============================================================
+# Knowledge 本地数据 / 运行产物
+# ============================================================
+Knowledge/volumes/
+Knowledge/Test_result_backup_*/
+Knowledge/Test_result/gen_result*.jsonl
+Knowledge/Test_result/answerability.jsonl
+Knowledge/Test_result/badcases.jsonl
+Knowledge/Test_result/stress_result*.jsonl
+Knowledge/Test_result/stress_*.json
+Knowledge/RAG_test_file/import os.py
+Knowledge/answerability.jsonl
+
+# ============================================================
+# 玩家反馈附件（本地存储目录，运行时生成，不入库）
+# ============================================================
+uploads/
+
+# ============================================================
+# 私人 / 无关文件
+# ============================================================
+# 私人文档 (课程设计文档等)
+*.docx
+
+# 农业 Agent 独立子项目 (未来会剪切出去, 与主仓库无关)
+agri-agent/
+
+# AI 编码工具的项目数据目录 (本地数据, 不入库)
+.codebuddy/
+.claude/
+.cursor/
+.qoder/
+.trae/
+.windsurf/
+
+# 本地分析 / 讨论文档 (不入库)
+docs/

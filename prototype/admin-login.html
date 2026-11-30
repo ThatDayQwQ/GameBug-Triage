@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理员登录 · GameBug-Triage</title>
+  <link rel="stylesheet" href="assets/prototype.css" />
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="grid-bg"></div>
+  <main class="page-layer login-page">
+    <section class="login-hero">
+      <div class="brand">
+        <div class="brand-mark">GT</div>
+        <div class="brand-text"><strong>GAMEBUG-TRIAGE</strong><span>TRIAGE OPERATIONS</span></div>
+      </div>
+
+      <div class="hero-copy">
+        <div class="eyebrow">ADMIN CONSOLE / B-SIDE</div>
+        <h1>让每一条反馈，<br />找到<em>正确</em>的分类。</h1>
+        <p>玩家自报分类只是线索。系统会结合分类体系与历史工单，给出建议分类、置信度和相似案例证据，由你最终确认。</p>
+        <div class="hero-meta">
+          <div><strong>27</strong><span>叶子分类</span></div>
+          <div><strong>5</strong><span>相似案例证据</span></div>
+          <div><strong>1-click</strong><span>采纳建议</span></div>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <span>TRIAGE OPS / INTERNAL USE ONLY</span>
+        <a href="user-login.html">玩家入口 →</a>
+      </div>
+    </section>
+
+    <section class="login-panel">
+      <div class="login-card">
+        <div class="eyebrow">ADMIN SIGN IN</div>
+        <h2>进入分诊工作台</h2>
+        <p class="sub">仅限运营与客服管理员。所有确认/纠正操作会记录审计信息。</p>
+
+        <form id="login-form">
+          <div class="field" id="field-user">
+            <label>管理员账号</label>
+            <input class="input" id="login-user" value="admin" autocomplete="username" />
+            <div class="field-error">请输入管理员账号</div>
+          </div>
+          <div class="field" id="field-pass">
+            <label>密码</label>
+            <input class="input" id="login-pass" type="password" value="admin123" autocomplete="current-password" />
+            <div class="field-error">请输入密码</div>
+          </div>
+          <div class="login-actions">
+            <button class="btn btn-primary" id="btn-login" type="submit">进入工作台</button>
+          </div>
+        </form>
+
+        <div class="demo-account" id="demo-account" style="cursor:pointer">演示账号：admin / admin123 <span style="color:var(--cyan)">点击填入</span></div>
+
+        <div class="login-note">
+          <span style="color:var(--lime)">◇</span>
+          <span>系统会记录每一次分类确认与纠正，用于后续效果评估与案例回流。</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="assets/app.js"></script>
+  <script>
+    const userInput = Proto.$('#login-user');
+    const passInput = Proto.$('#login-pass');
+    const loginBtn = Proto.$('#btn-login');
+
+    Proto.$('#demo-account').addEventListener('click', () => {
+      userInput.value = 'admin';
+      passInput.value = passInput.defaultValue;
+      Proto.$('#field-user').classList.remove('error');
+      Proto.$('#field-pass').classList.remove('error');
+      Proto.toast('已填入演示管理员账号');
+    });
+
+    Proto.$('#login-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      Proto.$('#field-user').classList.toggle('error', !userInput.value.trim());
+      Proto.$('#field-pass').classList.toggle('error', !passInput.value.trim());
+      if (!userInput.value.trim() || !passInput.value.trim()) {
+        Proto.toast('请先填写管理员账号和密码');
+        return;
+      }
+      Proto.setLoading(loginBtn, '登录中…');
+      setTimeout(() => {
+        localStorage.setItem('gbt_admin', userInput.value.trim());
+        location.href = 'admin.html';
+      }, 650);
+    });
+  </script>
+</body>
+</html>

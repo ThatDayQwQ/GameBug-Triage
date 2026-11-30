@@ -1,0 +1,55 @@
+# 本文件有 5 个 ${} 占位符没有默认值，不给就启动失败：
+#   DB_PASSWORD / OSS_ACCESS_KEY_ID / OSS_ACCESS_KEY_SECRET / OSS_BUCKET_NAME / JWT_KEY
+# 给值方式二选一：由 application-local.yml（已 gitignore）提供，或用环境变量注入。
+# 其余项都是字面值，clone 后直接改这里即可。
+server:
+  port: 8072
+
+spring:
+  application:
+    name: gamebug-triage
+  # 玩家反馈附件走本地存储，multipart 限制要能容纳演示视频（默认 1MB 太小）
+  servlet:
+    multipart:
+      max-file-size: 50MB       # 单个文件上限
+      max-request-size: 60MB    # 整个请求上限（字段 + 多附件）
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://localhost:3306/gamebug_triage?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      #password: ${REDIS_PASSWORD}
+      database: ${REDIS_DATABASE:2}
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
+
+aliyun:
+  oss:
+    endpoint: https://oss-cn-beijing.aliyuncs.com
+    access-key-id: ${OSS_ACCESS_KEY_ID}
+    access-key-secret: ${OSS_ACCESS_KEY_SECRET}
+    bucket-name: ${OSS_BUCKET_NAME}
+    region: cn-beijing
+
+agent:
+  base-url: http://127.0.0.1:8000/
+
+jwt:
+  secret: ${JWT_KEY}
+
+# 玩家反馈附件本地存储目录（相对路径按进程工作目录解析）
+app:
+  upload-dir: ${UPLOAD_DIR:./uploads}
+
+logging:
+  level:
+    com.gamebugtriage: info
+    com.gamebugtriage.mapper: debug

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>分诊工作台 · GameBug-Triage</title>
+  <link rel="stylesheet" href="assets/prototype.css" />
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="page-layer admin-page">
+    <aside class="rail">
+      <a class="brand" href="index.html">
+        <div class="brand-mark">GT</div>
+        <div class="brand-text"><strong>TRIAGE OPS</strong><span>GAMEBUG MIDDLEWARE</span></div>
+      </a>
+      <nav>
+        <a class="active" href="admin.html"><span class="ico">▣</span> 待审工单 <span class="chip red" style="margin-left:auto;padding:2px 6px;font-size:9px">6</span></a>
+        <a href="confirmed.html"><span class="ico">◷</span> 已确认</a>
+        <a href="taxonomy.html"><span class="ico">⌘</span> 分类体系</a>
+        <a href="documents.html"><span class="ico">▤</span> 知识库文档</a>
+        <a href="assistant.html"><span class="ico">✦</span> AI 复审助手</a>
+        <a class="disabled" href="#" onclick="return false"><span class="ico">▤</span> 效果统计 <span class="chip" style="margin-left:auto;padding:2px 6px;font-size:8px">P2</span></a>
+      </nav>
+      <div class="rail-foot">
+        <div class="rail-user">
+          <div class="avatar">AD</div>
+          <div class="meta"><strong id="admin-name">admin</strong><span>运营管理员</span></div>
+          <a class="logout" href="admin-login.html">退出</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1>待审工单</h1>
+          <div class="sub">按优先级智能排序 · 实时更新</div>
+        </div>
+        <div class="spacer"></div>
+        <div class="search"><span>⌕</span><input id="ticket-search" placeholder="搜索工单号 / 关键词" /></div>
+        <button class="btn btn-ghost btn-sm" id="btn-refresh">刷新</button>
+      </header>
+
+      <div class="admin-content">
+        <section class="ticket-list">
+          <div class="stats">
+            <div class="stat-card accent">
+              <div class="label">待审工单 <span>QUEUE</span></div>
+              <div class="value"><span id="stat-pending">6</span><em>条</em></div>
+            </div>
+            <div class="stat-card">
+              <div class="label">今日提交 <span>TODAY</span></div>
+              <div class="value">86<em>条</em></div>
+            </div>
+            <div class="stat-card accent-lime">
+              <div class="label">建议采纳率 <span>ADOPT</span></div>
+              <div class="value">72<em>%</em></div>
+            </div>
+            <div class="stat-card accent-orange">
+              <div class="label">平均确认耗时 <span>MTTR</span></div>
+              <div class="value">18<em>s</em></div>
+            </div>
+          </div>
+
+          <div class="list-toolbar">
+            <button class="filter-pill active" data-filter="all">全部</button>
+            <button class="filter-pill" data-filter="high">高优先级</button>
+            <button class="filter-pill" data-filter="correct">待纠正</button>
+            <div class="spacer"></div>
+            <span class="muted" style="font-size:10px" id="list-count">共 6 条 · 按优先级排序</span>
+          </div>
+
+          <div class="table-head">
+            <span>工单号</span><span>问题</span><span>玩家自报 → AI 建议</span><span>置信度</span><span>优先级</span>
+          </div>
+          <div id="ticket-rows"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 工单详情弹窗：居中大页面，正对屏幕阅读 -->
+  <div class="modal-overlay" id="detail-modal" role="dialog" aria-modal="true" aria-label="工单详情">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div class="mh-icon" id="mh-icon">AI</div>
+        <div class="mh-title">
+          <div class="tno" id="mh-tno">T202611290001 · 待审核</div>
+          <h2 id="mh-title">副本加载到 90% 黑屏</h2>
+        </div>
+        <a class="assistant-link" id="mh-assistant" href="assistant.html">✦ AI 复审助手</a>
+        <button class="mh-close" id="mh-close" type="button" title="关闭 (Esc)">×</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 左栏：玩家提供了什么 -->
+        <section class="modal-col left">
+          <div class="col-label"><span class="bar"></span>玩家提交的反馈</div>
+          <div class="player-quote" id="modal-quote"></div>
+          <div class="player-meta" id="modal-meta"></div>
+          <div class="col-label" style="margin-top:22px"><span class="bar"></span>截图 / 视频 <span class="muted" style="font-weight:400;font-size:10px">点击放大</span></div>
+          <div class="modal-attachments" id="modal-attachments"></div>
+        </section>
+
+        <!-- 右栏：AI 判定了什么 -->
+        <section class="modal-col right">
+          <div class="col-label"><span class="bar"></span>AI 分诊建议</div>
+          <div id="modal-ai"></div>
+          <div class="col-label" style="margin-top:22px"><span class="bar"></span>相似案例证据</div>
+          <div class="evidence-list" id="modal-evidence"></div>
+        </section>
+      </div>
+
+      <div class="modal-foot">
+        <div class="combo" id="category-combo">
+          <button class="combo-trigger" type="button" id="combo-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="combo-mark" id="combo-mark">AI</span>
+            <span class="combo-value">
+              <strong id="combo-label">选择分类</strong>
+              <small id="combo-code">点击选择最终分类</small>
+            </span>
+            <span class="combo-chevron">⌄</span>
+          </button>
+        </div>
+        <div class="note-wrap">
+          <input class="input" id="note-input" style="padding:11px 12px;font-size:12px" placeholder="补充说明（可选，会作为案例备注）" />
+        </div>
+        <div class="action-row">
+          <button class="btn btn-muted btn-sm" id="btn-correct" disabled>纠正分类</button>
+          <button class="btn btn-primary btn-sm" id="btn-adopt">采纳 AI 建议</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 附件灯箱：点击缩略图后放大到屏幕中间约 2/3 -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="附件预览">
+    <div class="lightbox-stage" id="lightbox-stage"></div>
+    <button class="lightbox-close" id="lightbox-close" type="button" title="关闭 (Esc)">×</button>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script>
+    const CATEGORY_NAMES = {
+      CLIENT_CRASH: '闪退/崩溃', CLIENT_LAG: '卡顿/掉帧', CLIENT_FREEZE: '卡死无响应', CLIENT_INSTALL: '安装/更新失败',
+      NET_DISCONNECT: '断线重连', NET_LATENCY: '高延迟/掉线', NET_LOGIN_TIMEOUT: '登录超时',
+      GAMEPLAY_SKILL: '技能异常', GAMEPLAY_DAMAGE: '伤害数值异常', GAMEPLAY_DUNGEON: '副本进度/结算异常', GAMEPLAY_MATCH: '匹配/组队异常',
+      QUEST_STUCK: '任务无法完成', QUEST_REWARD: '奖励未发放', ACTIVITY_RULE: '活动规则/入口异常',
+      PAY_NOT_ARRIVED: '充值未到账', PAY_DOUBLE: '重复扣款', PAY_PRODUCT: '商品/价格错误',
+      ACC_LOGIN: '登录失败', ACC_BAN: '封禁/申诉', ACC_LOST: '盗号/找回',
+      UI_LAYOUT: '界面错位/遮挡', UI_MODEL: '模型/贴图异常', UI_ANIM: '特效/动画异常',
+      SOC_CHAT: '聊天/语音异常', SOC_FRIEND: '好友/公会异常', SOC_MAIL: '邮件/附件异常',
+      OTHER: '其他/无法归类'
+    };
+
+    // 领域分组：下拉面板按业务领域分类展示
+    const CATEGORY_GROUPS = [
+      { domain: 'CLIENT', label: '客户端与性能', codes: ['CLIENT_CRASH', 'CLIENT_LAG', 'CLIENT_FREEZE', 'CLIENT_INSTALL'] },
+      { domain: 'NETWORK', label: '网络与连接', codes: ['NET_DISCONNECT', 'NET_LATENCY', 'NET_LOGIN_TIMEOUT'] },
+      { domain: 'GAMEPLAY', label: '战斗与玩法', codes: ['GAMEPLAY_SKILL', 'GAMEPLAY_DAMAGE', 'GAMEPLAY_DUNGEON', 'GAMEPLAY_MATCH'] },
+      { domain: 'QUEST', label: '任务与活动', codes: ['QUEST_STUCK', 'QUEST_REWARD', 'ACTIVITY_RULE'] },
+      { domain: 'PAYMENT', label: '支付与商城', codes: ['PAY_NOT_ARRIVED', 'PAY_DOUBLE', 'PAY_PRODUCT'] },
+      { domain: 'ACCOUNT', label: '账号与安全', codes: ['ACC_LOGIN', 'ACC_BAN', 'ACC_LOST'] },
+      { domain: 'UI', label: '界面与表现', codes: ['UI_LAYOUT', 'UI_MODEL', 'UI_ANIM'] },
+      { domain: 'SOCIAL', label: '社交与运营', codes: ['SOC_CHAT', 'SOC_FRIEND', 'SOC_MAIL'] },
+      { domain: 'OTHER', label: '其他', codes: ['OTHER'] }
+    ];
+    const domainOf = code => (CATEGORY_GROUPS.find(g => g.codes.includes(code)) || { domain: 'OTHER' }).domain;
+
+    const TICKETS = [
+      {
+        id: 'T202611290001', title: '副本加载到 90% 黑屏', player: 'player01', platform: 'Android', version: '1.8.3', time: '21:32',
+        playerCategory: 'CLIENT_LAG', aiCategory: 'CLIENT_CRASH', confidence: 92, priority: 'HIGH', status: 'PENDING_REVIEW',
+        description: '进入「深渊回廊」副本，加载到 90% 就黑屏，退出重进也一样。手机是小米 14，系统是 HyperOS 2.0，今天更新 1.8.3 之后才出现。',
+        attachments: [{ type: 'image', name: '战斗黑屏_01.png' }, { type: 'image', name: '加载进度_90.png' }, { type: 'video', name: '复现录像_00-12.mp4' }],
+        reason: '症状为副本加载阶段黑屏且重进无效，历史同类工单最终均归为客户端崩溃；与玩家自报的「卡顿」不符。',
+        candidates: [['CLIENT_CRASH', 92], ['CLIENT_LAG', 41], ['CLIENT_FREEZE', 18]],
+        evidence: [
+          { title: 'T202510120088 · 副本加载黑屏', similarity: 0.89, text: '进入深渊回廊加载 90% 黑屏，红米 K60 必现；最终分类 CLIENT_CRASH。' },
+          { title: 'T202511030114 · 更新后副本闪退', similarity: 0.84, text: '1.8.3 更新后部分 Android 机型在副本加载阶段闪退；最终分类 CLIENT_CRASH。' }
+        ]
+      },
+      {
+        id: 'T202611290002', title: '充值 328 元未到账', player: 'player88', platform: 'iOS', version: '1.8.3', time: '21:18',
+        playerCategory: 'PAY_NOT_ARRIVED', aiCategory: 'PAY_NOT_ARRIVED', confidence: 96, priority: 'NORMAL', status: 'PENDING_REVIEW',
+        description: '21 点在商城充值 328 元购买月卡，扣款成功但游戏内一直没到账，重启也没有。',
+        attachments: [{ type: 'image', name: '支付凭证.png' }],
+        reason: '玩家描述与「充值未到账」定义高度一致，且提供了支付成功截图；历史同类案例均归入该分类。',
+        candidates: [['PAY_NOT_ARRIVED', 96], ['PAY_DOUBLE', 22], ['PAY_PRODUCT', 11]],
+        evidence: [{ title: 'T202510090031 · 充值月卡未到账', similarity: 0.93, text: '支付成功但游戏内未到账，补单后正常；最终分类 PAY_NOT_ARRIVED。' }]
+      },
+      {
+        id: 'T202611290003', title: '任务完成后没有给奖励', player: 'player17', platform: 'Android', version: '1.8.2', time: '20:56',
+        playerCategory: 'QUEST_STUCK', aiCategory: 'QUEST_REWARD', confidence: 84, priority: 'HIGH', status: 'PENDING_REVIEW',
+        description: '主线任务「遗失的信标」已经显示完成，但奖励弹窗没有出现，背包里也没有收到道具。',
+        attachments: [{ type: 'image', name: '任务完成界面.png' }],
+        reason: '任务已完成但奖励未发放，核心问题是奖励结算而非任务无法推进；建议归入奖励未发放。',
+        candidates: [['QUEST_REWARD', 84], ['QUEST_STUCK', 46], ['OTHER', 8]],
+        evidence: [{ title: 'T202511010067 · 主线奖励未到账', similarity: 0.81, text: '任务完成未弹出奖励，补发后恢复；最终分类 QUEST_REWARD。' }]
+      },
+      {
+        id: 'T202611290004', title: '登录时一直提示验证失败', player: 'player05', platform: 'PC', version: '1.8.3', time: '20:41',
+        playerCategory: 'ACC_LOGIN', aiCategory: 'ACC_LOGIN', confidence: 89, priority: 'NORMAL', status: 'PENDING_REVIEW',
+        description: 'PC 端登录器输入账号密码后提示「验证失败」，同一账号在手机上可以正常登录。',
+        attachments: [{ type: 'image', name: '登录报错.png' }],
+        reason: '问题发生在登录验证环节，账号本身可登录；与「登录失败」分类匹配。',
+        candidates: [['ACC_LOGIN', 89], ['NET_LOGIN_TIMEOUT', 31], ['OTHER', 6]],
+        evidence: [{ title: 'T202510220019 · PC 登录验证失败', similarity: 0.86, text: 'PC 登录器版本过旧导致验证失败，更新后恢复；最终分类 ACC_LOGIN。' }]
+      },
+      {
+        id: 'T202611290005', title: '角色界面按钮被遮挡', player: 'player42', platform: 'iOS', version: '1.8.3', time: '20:22',
+        playerCategory: 'UI_LAYOUT', aiCategory: 'UI_LAYOUT', confidence: 78, priority: 'LOW', status: 'PENDING_REVIEW',
+        description: 'iPhone 15 上角色界面右下角的「装备」按钮被底部菜单挡住，点不到。',
+        attachments: [{ type: 'image', name: '界面遮挡.png' }],
+        reason: '问题为界面元素重叠遮挡，符合「界面错位/遮挡」定义。',
+        candidates: [['UI_LAYOUT', 78], ['UI_MODEL', 19], ['OTHER', 5]],
+        evidence: [{ title: 'T202509180044 · iPhone 底部按钮遮挡', similarity: 0.77, text: '安全区适配问题导致按钮被遮挡；最终分类 UI_LAYOUT。' }]
+      },
+      {
+        id: 'T202611290006', title: '公会频道消息发不出去', player: 'player23', platform: 'Android', version: '1.8.1', time: '19:58',
+        playerCategory: 'SOC_CHAT', aiCategory: 'SOC_CHAT', confidence: 81, priority: 'NORMAL', status: 'PENDING_REVIEW',
+        description: '在公会频道发消息一直转圈，世界频道正常，退出公会后重新加入也不行。',
+        attachments: [{ type: 'image', name: '公会频道.png' }],
+        reason: '仅公会频道发送异常，世界频道正常；符合聊天/语音异常中的频道发送问题。',
+        candidates: [['SOC_CHAT', 81], ['SOC_FRIEND', 28], ['NET_DISCONNECT', 14]],
+        evidence: [{ title: 'T202510300052 · 公会频道发送失败', similarity: 0.79, text: '公会频道消息发送失败，切换频道后恢复；最终分类 SOC_CHAT。' }]
+      }
+    ];
+
+    let currentId = TICKETS[0].id;
+    let activeFilter = 'all';
+    let searchText = '';
+
+    const chipClass = (ticket) => ticket.playerCategory === ticket.aiCategory ? 'lime' : 'orange';
+    const aiChipClass = (ticket) => ticket.playerCategory === ticket.aiCategory ? 'lime' : 'cyan';
+    const priorityClass = p => p.toLowerCase();
+
+    function filteredTickets() {
+      return TICKETS.filter(t => {
+        if (activeFilter === 'high' && t.priority !== 'HIGH') return false;
+        if (activeFilter === 'correct' && t.playerCategory === t.aiCategory) return false;
+        if (searchText && !(`${t.id} ${t.title} ${t.player}`.toLowerCase().includes(searchText.toLowerCase()))) return false;
+        return true;
+      });
+    }
+
+    function renderList() {
+      const rows = Proto.$('#ticket-rows');
+      const list = filteredTickets();
+      rows.innerHTML = list.map(t => `
+        <div class="ticket-row ${t.id === currentId ? 'selected' : ''} ${t.status === 'CONFIRMED' ? 'confirmed' : ''}" data-id="${t.id}" onclick="openModal('${t.id}')">
+          <span class="tno">${t.id}</span>
+          <span class="title">${t.title}<small>${t.player} · ${t.platform} ${t.version} · ${t.time}</small></span>
+          <span class="cat-pair"><span class="chip ${chipClass(t)}">${CATEGORY_NAMES[t.playerCategory]}</span><span class="arrow">→</span><span class="chip ${aiChipClass(t)}">${CATEGORY_NAMES[t.aiCategory]}</span></span>
+          <span class="conf"><span class="bar"><i style="width:${t.confidence}%"></i></span><span>${t.confidence}%</span></span>
+          <span class="prio ${priorityClass(t.priority)}">${t.priority}</span>
+        </div>`).join('');
+      Proto.$('#list-count').textContent = `共 ${list.length} 条 · 按优先级排序`;
+    }
+
+    function attachmentsHtml(ticket) {
+      if (!ticket.attachments || !ticket.attachments.length) return '<span class="muted" style="font-size:11px">无附件</span>';
+      return ticket.attachments.map((a, i) => `
+        <div class="upload-item ${a.type === 'video' ? 'video' : ''}" data-att="${i}" title="点击放大">
+          <div class="mock-shot"></div>
+          ${a.type === 'video' ? '<div class="play-btn">▶</div>' : ''}
+          <div class="file-name">${a.name}</div>
+          <div class="zoom-hint">点击放大 ↗</div>
+        </div>`).join('');
+    }
+
+    function candidatesHtml(ticket) {
+      const top = ticket.candidates[0][0];
+      return ticket.candidates.map(([code, score]) => `
+        <div class="candidate ${code === top ? 'top' : ''}">
+          <span class="name">${CATEGORY_NAMES[code]}</span>
+          <span class="track"><i style="width:${score}%"></i></span>
+          <span class="pct">${score}%</span>
+        </div>`).join('');
+    }
+
+    function evidenceHtml(ticket) {
+      return ticket.evidence.map(e => `
+        <div class="evidence">
+          <div class="ev-head"><strong>${e.title}</strong><span>相似度 ${e.similarity.toFixed(2)}</span></div>
+          <p>${e.text}</p>
+        </div>`).join('');
+    }
+
+    function renderDetail() {
+      const t = TICKETS.find(x => x.id === currentId);
+      if (!t) return;
+
+      // 顶栏
+      Proto.$('#mh-tno').textContent = `${t.id} · ${t.status === 'CONFIRMED' ? '已确认' : '待审核'}`;
+      Proto.$('#mh-title').textContent = t.title;
+      Proto.$('#mh-icon').textContent = t.priority === 'HIGH' ? '!' : 'AI';
+      Proto.$('#mh-assistant').href = `assistant.html?ticketId=${encodeURIComponent(t.id)}`;
+
+      // 左栏：玩家反馈
+      Proto.$('#modal-quote').textContent = t.description;
+      Proto.$('#modal-meta').innerHTML = `
+        <div class="pm-item"><div class="k">玩家</div><div class="v">${t.player}</div></div>
+        <div class="pm-item"><div class="k">平台 / 版本</div><div class="v">${t.platform} ${t.version}</div></div>
+        <div class="pm-item"><div class="k">自报分类</div><div class="v">${CATEGORY_NAMES[t.playerCategory]}</div></div>
+        <div class="pm-item"><div class="k">提交时间</div><div class="v">${t.time}</div></div>`;
+      Proto.$('#modal-attachments').innerHTML = attachmentsHtml(t);
+      Proto.$$('#modal-attachments .upload-item').forEach(el => {
+        el.addEventListener('click', () => openLightbox(t.attachments[+el.dataset.att]));
+      });
+
+      // 右栏：AI 建议 + 证据
+      Proto.$('#modal-ai').innerHTML = `
+        <div class="ai-card">
+          <div class="ai-card-head">
+            <div>
+              <div class="ai-label">SUGGESTED CATEGORY</div>
+              <h3>${CATEGORY_NAMES[t.aiCategory]}</h3>
+              <div class="muted mono" style="font-size:9px">${t.aiCategory} · 与玩家自报「${CATEGORY_NAMES[t.playerCategory]}」${t.playerCategory === t.aiCategory ? '一致' : '不一致'}</div>
+            </div>
+            <div class="confidence"><strong>${t.confidence}%</strong><span>置信度</span></div>
+          </div>
+          <p class="ai-reason">${t.reason}</p>
+          <div class="candidates">${candidatesHtml(t)}</div>
+        </div>`;
+      Proto.$('#modal-evidence').innerHTML = evidenceHtml(t);
+
+      setComboValue(t.aiCategory);
+      Proto.$('#note-input').value = '';
+    }
+
+    function openModal(id) {
+      currentId = id;
+      renderList();
+      renderDetail();
+      Proto.$('#detail-modal').classList.add('show');
+      document.body.style.overflow = 'hidden';
+      Proto.$('#mh-close').focus();
+    }
+
+    function closeModal() {
+      Proto.$('#detail-modal').classList.remove('show');
+      document.body.style.overflow = '';
+      if (combo.classList.contains('open')) closePanel();
+    }
+
+    /* ---------- 附件灯箱 ---------- */
+    function openLightbox(att) {
+      if (!att) return;
+      const stage = Proto.$('#lightbox-stage');
+      if (att.type === 'video') {
+        stage.innerHTML = `
+          <video src="#" muted controls preload="none" poster=""></video>
+          <div class="lightbox-caption">${att.name} · 点击播放器控制条开始播放</div>`;
+      } else {
+        const isSecond = /加载|进度/.test(att.name);
+        stage.innerHTML = `
+          <div class="mock-shot" style="position:absolute;inset:0">
+            <div class="mock-scene ${isSecond ? 'scene-2' : ''}">
+              <div class="mock-hud"></div>
+              <div class="mock-panel"></div>
+              <div class="mock-title">${isSecond ? 'LOADING  90%' : 'SIGNAL LOST'}</div>
+            </div>
+          </div>
+          <div class="lightbox-caption">${att.name}</div>`;
+      }
+      Proto.$('#lightbox').classList.add('show');
+      Proto.$('#lightbox-close').focus();
+    }
+    function closeLightbox() {
+      const lb = Proto.$('#lightbox');
+      lb.classList.remove('show');
+      const v = lb.querySelector('video');
+      if (v) { v.pause(); v.removeAttribute('src'); }
+    }
+    Proto.$('#lightbox-close').addEventListener('click', closeLightbox);
+    Proto.$('#lightbox').addEventListener('click', (e) => { if (e.target === Proto.$('#lightbox')) closeLightbox(); });
+
+    function confirmTicket(mode) {
+      const t = TICKETS.find(x => x.id === currentId);
+      if (!t || t.status === 'CONFIRMED') { Proto.toast('该工单已确认'); return; }
+      const category = mode === 'adopt' ? t.aiCategory : comboValue();
+      t.status = 'CONFIRMED';
+      t.finalCategory = category;
+      const pending = Proto.$('#stat-pending');
+      pending.textContent = Math.max(0, parseInt(pending.textContent, 10) - 1);
+      renderList();
+      renderDetail();
+      Proto.toast(`${mode === 'adopt' ? '已采纳 AI 建议' : '已保存纠正'}：${CATEGORY_NAMES[category]}`);
+    }
+
+    Proto.$('#btn-adopt').addEventListener('click', () => confirmTicket('adopt'));
+    Proto.$('#btn-correct').addEventListener('click', () => confirmTicket('correct'));
+    Proto.$('#ticket-search').addEventListener('input', (e) => { searchText = e.target.value.trim(); renderList(); });
+    Proto.$$('.filter-pill').forEach(btn => btn.addEventListener('click', () => {
+      Proto.$$('.filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      renderList();
+    }));
+    Proto.$('#btn-refresh').addEventListener('click', () => { renderList(); Proto.toast('列表已刷新'); });
+
+    /* ---------- 自定义分类下拉组件 ---------- */
+    const combo = Proto.$('#category-combo');
+    const trigger = Proto.$('#combo-trigger');
+    const DOMAIN_SHORT = { CLIENT: 'CL', NETWORK: 'NE', GAMEPLAY: 'GA', QUEST: 'QU', PAYMENT: 'PA', ACCOUNT: 'AC', UI: 'UI', SOCIAL: 'SO', OTHER: 'OT' };
+    let selectedCode = null;
+    let activeIndex = -1;
+    let visibleCodes = [];
+
+    const panel = document.createElement('div');
+    panel.className = 'combo-panel';
+    panel.id = 'combo-panel';
+    panel.setAttribute('role', 'listbox');
+    panel.innerHTML = `
+      <div class="combo-panel-head">
+        <div class="combo-search">
+          <span>⌕</span>
+          <input id="combo-search" type="text" placeholder="搜索分类名称或代码…" autocomplete="off" />
+          <kbd>ESC</kbd>
+        </div>
+      </div>
+      <div class="combo-list" id="combo-list"></div>
+      <div class="combo-panel-foot">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> 移动 · <kbd>Enter</kbd> 确认</span>
+        <span id="combo-count">27 个分类</span>
+      </div>`;
+    document.body.appendChild(panel);
+
+    const listEl = Proto.$('#combo-list', panel);
+    const searchEl = Proto.$('#combo-search', panel);
+
+    function setComboValue(code) {
+      selectedCode = code;
+      const domain = domainOf(code);
+      combo.className = 'combo combo-domain-' + domain;
+      Proto.$('#combo-mark').textContent = DOMAIN_SHORT[domain] || 'OT';
+      Proto.$('#combo-label').textContent = CATEGORY_NAMES[code] || '选择分类';
+      Proto.$('#combo-code').textContent = (code || '').toUpperCase() || '点击选择最终分类';
+      const t = TICKETS.find(x => x.id === currentId);
+      const isAi = t && t.aiCategory === code;
+      Proto.$('#combo-mark').textContent = isAi ? 'AI' : (DOMAIN_SHORT[domain] || 'OT');
+      updateActionButtons();
+    }
+    function comboValue() { return selectedCode; }
+
+    // 按钮状态联动：未改动分类 → 采纳高亮 / 纠正灰禁；改动后 → 反之
+    function updateActionButtons() {
+      const t = TICKETS.find(x => x.id === currentId);
+      if (!t) return;
+      const confirmed = t.status === 'CONFIRMED';
+      const changed = !!selectedCode && selectedCode !== t.aiCategory;
+      const adopt = Proto.$('#btn-adopt');
+      const correct = Proto.$('#btn-correct');
+      // 已确认：两枚按钮都灰；未改动：采纳高亮；已改动：纠正高亮
+      adopt.className = 'btn ' + (!confirmed && !changed ? 'btn-primary' : 'btn-muted') + ' btn-sm';
+      adopt.disabled = confirmed || changed;
+      correct.className = 'btn ' + (!confirmed && changed ? 'btn-primary' : 'btn-muted') + ' btn-sm';
+      correct.disabled = confirmed || !changed;
+    }
+
+    function renderOptions() {
+      const query = searchEl.value.trim().toLowerCase();
+      const ticket = TICKETS.find(x => x.id === currentId);
+      visibleCodes = [];
+      let html = '';
+      CATEGORY_GROUPS.forEach(group => {
+        const codes = group.codes.filter(code =>
+          !query || code.toLowerCase().includes(query) || CATEGORY_NAMES[code].toLowerCase().includes(query) || group.label.includes(query));
+        if (!codes.length) return;
+        html += `<div class="combo-group"><span class="gdot"></span>${group.label}</div>`;
+        codes.forEach(code => {
+          const idx = visibleCodes.push(code) - 1;
+          const isSelected = code === selectedCode;
+          const isAi = ticket && ticket.aiCategory === code;
+          html += `
+            <div class="combo-opt ${isSelected ? 'selected' : ''} ${idx === activeIndex ? 'active' : ''}"
+                 data-code="${code}" data-domain="${group.domain}" role="option" aria-selected="${isSelected}">
+              <span class="opt-dot"></span>
+              <span class="opt-code">${code}</span>
+              <span class="opt-name">${CATEGORY_NAMES[code]}</span>
+              ${isAi ? '<span class="opt-tag">AI 建议</span>' : ''}
+              <span class="opt-check">✓</span>
+            </div>`;
+        });
+      });
+      listEl.innerHTML = html || '<div class="combo-empty">没有匹配的分类</div>';
+      Proto.$('#combo-count', panel).textContent = `${visibleCodes.length} 个分类`;
+      Proto.$$('.combo-opt', panel).forEach(opt => {
+        opt.addEventListener('mouseenter', () => { activeIndex = visibleCodes.indexOf(opt.dataset.code); markActive(); });
+        opt.addEventListener('click', () => choose(opt.dataset.code));
+      });
+    }
+
+    function markActive() {
+      Proto.$$('.combo-opt', panel).forEach((opt, i) => opt.classList.toggle('active', i === activeIndex));
+    }
+
+    function positionPanel() {
+      const rect = trigger.getBoundingClientRect();
+      panel.style.width = Math.max(280, rect.width) + 'px';
+      panel.style.left = Math.min(Math.max(12, rect.left), window.innerWidth - Math.max(280, rect.width) - 12) + 'px';
+      const maxH = Math.min(400, Math.max(200, rect.top - 20));
+      panel.style.bottom = (window.innerHeight - rect.top + 8) + 'px';
+      Proto.$('#combo-list', panel).style.maxHeight = Math.max(120, maxH - 120) + 'px';
+    }
+
+    function openPanel() {
+      if (combo.classList.contains('open')) return;
+      combo.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+      searchEl.value = '';
+      activeIndex = visibleCodes.indexOf(selectedCode);
+      renderOptions();
+      positionPanel();
+      requestAnimationFrame(() => {
+        panel.classList.add('show');
+        searchEl.focus();
+      });
+    }
+
+    function closePanel() {
+      combo.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      panel.classList.remove('show');
+    }
+
+    function choose(code) {
+      if (!code) return;
+      setComboValue(code);
+      closePanel();
+      Proto.toast('已选择分类：' + CATEGORY_NAMES[code]);
+    }
+
+    trigger.addEventListener('click', () => combo.classList.contains('open') ? closePanel() : openPanel());
+    searchEl.addEventListener('input', () => { activeIndex = -1; renderOptions(); });
+    document.addEventListener('click', (e) => {
+      if (!combo.contains(e.target) && !panel.contains(e.target)) closePanel();
+    });
+    window.addEventListener('resize', () => { if (combo.classList.contains('open')) positionPanel(); });
+    Proto.$('#mh-close').addEventListener('click', closeModal);
+    Proto.$('#detail-modal').addEventListener('click', (e) => {
+      if (e.target === Proto.$('#detail-modal')) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      // Esc 逐层关闭：灯箱 → 分类下拉 → 详情弹窗
+      if (e.key === 'Escape') {
+        if (Proto.$('#lightbox').classList.contains('show')) { e.preventDefault(); closeLightbox(); return; }
+        if (combo.classList.contains('open')) { e.preventDefault(); closePanel(); trigger.focus(); return; }
+        if (Proto.$('#detail-modal').classList.contains('show')) { e.preventDefault(); closeModal(); return; }
+        return;
+      }
+      if (!combo.classList.contains('open')) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIndex = Math.min(visibleCodes.length - 1, activeIndex + 1);
+        markActive();
+        Proto.$$('.combo-opt', panel)[activeIndex]?.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIndex = Math.max(0, activeIndex - 1);
+        markActive();
+        Proto.$$('.combo-opt', panel)[activeIndex]?.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (activeIndex >= 0 && visibleCodes[activeIndex]) choose(visibleCodes[activeIndex]);
+      }
+    });
+
+    Proto.$('#admin-name').textContent = localStorage.getItem('gbt_admin') || 'admin';
+    renderList();
+    // 弹窗默认关闭：进入工作台先看到完整队列，点工单行才打开详情
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "gamebug_kb": ["*"],
+  "gamebug_bugcase": ["*"],
+  "company_a": [1, 2],
+  "company_b": [3]
+}

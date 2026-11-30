@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>提交成功 · 星轨纪元 Bug 反馈中心</title>
+  <link rel="stylesheet" href="assets/prototype.css" />
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="grid-bg"></div>
+  <main class="page-layer success-page">
+    <div class="panel success-card">
+      <div class="success-icon">✓</div>
+      <div class="eyebrow">FEEDBACK RECEIVED</div>
+      <h1>反馈已提交</h1>
+      <p>我们已经收到你的 Bug 反馈。系统正在为你匹配相似问题，运营会在 24 小时内确认分类并跟进处理。</p>
+
+      <div class="ticket-box">
+        <span>你的工单号</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <strong id="ticket-no">T202611290001</strong>
+          <button class="copy-ticket" id="copy-ticket" type="button">复制</button>
+        </div>
+      </div>
+
+      <div class="success-actions">
+        <a class="btn btn-ghost" href="feedback.html">再提交一条</a>
+        <a class="btn btn-primary" href="user-login.html">返回登录</a>
+      </div>
+
+      <div class="success-meta">
+        <span>◇ 后续进度可在游戏内客服记录查看</span>
+        <span>◇ 请勿重复提交同一问题</span>
+      </div>
+    </div>
+  </main>
+  <script src="assets/app.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const ticket = params.get('ticket') || sessionStorage.getItem('gbt_last_ticket') || 'T202611290001';
+    Proto.$('#ticket-no').textContent = ticket;
+
+    Proto.$('#copy-ticket').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(ticket);
+        Proto.toast('工单号已复制');
+      } catch (e) {
+        Proto.toast(ticket);
+      }
+    });
+  </script>
+</body>
+</html>

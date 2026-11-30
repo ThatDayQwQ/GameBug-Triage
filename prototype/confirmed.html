@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>已确认工单 · GameBug-Triage</title>
+  <link rel="stylesheet" href="assets/prototype.css" />
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="page-layer admin-page">
+    <aside class="rail">
+      <a class="brand" href="index.html">
+        <div class="brand-mark">GT</div>
+        <div class="brand-text"><strong>TRIAGE OPS</strong><span>GAMEBUG MIDDLEWARE</span></div>
+      </a>
+      <nav>
+        <a href="admin.html"><span class="ico">▣</span> 待审工单</a>
+        <a class="active" href="confirmed.html"><span class="ico">◷</span> 已确认 <span class="chip lime" style="margin-left:auto;padding:2px 6px;font-size:9px">24</span></a>
+        <a href="taxonomy.html"><span class="ico">⌘</span> 分类体系</a>
+        <a href="documents.html"><span class="ico">▤</span> 知识库文档</a>
+        <a href="assistant.html"><span class="ico">✦</span> AI 复审助手</a>
+        <a class="disabled" href="#" onclick="return false"><span class="ico">▤</span> 效果统计 <span class="chip" style="margin-left:auto;padding:2px 6px;font-size:8px">P2</span></a>
+      </nav>
+      <div class="rail-foot">
+        <div class="rail-user">
+          <div class="avatar">AD</div>
+          <div class="meta"><strong id="admin-name">admin</strong><span>运营管理员</span></div>
+          <a class="logout" href="admin-login.html">退出</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1>已确认工单</h1>
+          <div class="sub">管理员已确认分类的工单 · 只读存档</div>
+        </div>
+        <div class="spacer"></div>
+        <div class="search"><span>⌕</span><input id="ticket-search" placeholder="搜索工单号 / 分类 / 关键词" /></div>
+        <button class="btn btn-ghost btn-sm" id="btn-refresh">刷新</button>
+      </header>
+
+      <div class="admin-content">
+        <section class="ticket-list">
+          <div class="stats">
+            <div class="stat-card accent-lime">
+              <div class="label">累计确认 <span>TOTAL</span></div>
+              <div class="value"><span>24</span><em>条</em></div>
+            </div>
+            <div class="stat-card">
+              <div class="label">今日确认 <span>TODAY</span></div>
+              <div class="value">18<em>条</em></div>
+            </div>
+            <div class="stat-card accent">
+              <div class="label">采纳 AI 建议 <span>ADOPT</span></div>
+              <div class="value">72<em>%</em></div>
+            </div>
+            <div class="stat-card accent-orange">
+              <div class="label">人工纠正 <span>CORRECT</span></div>
+              <div class="value">28<em>%</em></div>
+            </div>
+          </div>
+
+          <div class="list-toolbar">
+            <button class="filter-pill active" data-filter="all">全部</button>
+            <button class="filter-pill" data-filter="adopted">采纳 AI</button>
+            <button class="filter-pill" data-filter="corrected">人工纠正</button>
+            <div class="spacer"></div>
+            <span class="muted" style="font-size:11px" id="list-count">共 6 条 · 按确认时间倒序</span>
+          </div>
+
+          <div class="confirmed-head">
+            <span>工单号</span><span>问题</span><span>最终分类</span><span>确认人</span><span>确认时间</span>
+          </div>
+          <div id="confirmed-rows"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="detail-modal" role="dialog" aria-modal="true" aria-label="已确认工单详情">
+    <div class="modal-dialog" style="height:min(760px, 86vh)">
+      <div class="modal-head">
+        <div class="mh-icon" style="background:linear-gradient(135deg,#5b8c1a,#86b83f)">✓</div>
+        <div class="mh-title">
+          <div class="tno" id="mh-tno">T202611290001 · 已确认</div>
+          <h2 id="mh-title">副本加载到 90% 黑屏</h2>
+        </div>
+        <button class="mh-close" id="mh-close" type="button" title="关闭 (Esc)">×</button>
+      </div>
+      <div class="modal-body">
+        <section class="modal-col left">
+          <div class="col-label"><span class="bar"></span>玩家提交的反馈</div>
+          <div class="player-quote" id="modal-quote"></div>
+          <div class="readonly-grid" id="modal-meta" style="margin-top:14px"></div>
+          <div class="col-label" style="margin-top:22px"><span class="bar"></span>附件</div>
+          <div class="modal-attachments" id="modal-attachments"></div>
+        </section>
+        <section class="modal-col right">
+          <div class="col-label"><span class="bar"></span>确认结果</div>
+          <div class="confirm-banner" id="confirm-banner"></div>
+          <div class="readonly-grid" id="confirm-meta" style="margin-top:14px"></div>
+          <div class="col-label" style="margin-top:22px"><span class="bar"></span>AI 当时的建议</div>
+          <div id="modal-ai"></div>
+        </section>
+      </div>
+      <div class="modal-foot" style="justify-content:flex-end">
+        <span class="muted" style="font-size:12px;margin-right:auto" id="modal-note"></span>
+        <button class="btn btn-ghost btn-sm" id="btn-close-foot">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script>
+    const CATEGORY_NAMES = {
+      CLIENT_CRASH:'闪退/崩溃', CLIENT_LAG:'卡顿/掉帧', CLIENT_FREEZE:'卡死无响应', CLIENT_INSTALL:'安装/更新失败',
+      NET_DISCONNECT:'断线重连', NET_LATENCY:'高延迟/掉线', NET_LOGIN_TIMEOUT:'登录超时',
+      GAMEPLAY_SKILL:'技能异常', GAMEPLAY_DAMAGE:'伤害数值异常', GAMEPLAY_DUNGEON:'副本进度/结算异常', GAMEPLAY_MATCH:'匹配/组队异常',
+      QUEST_STUCK:'任务无法完成', QUEST_REWARD:'奖励未发放', ACTIVITY_RULE:'活动规则/入口异常',
+      PAY_NOT_ARRIVED:'充值未到账', PAY_DOUBLE:'重复扣款', PAY_PRODUCT:'商品/价格错误',
+      ACC_LOGIN:'登录失败', ACC_BAN:'封禁/申诉', ACC_LOST:'盗号/找回',
+      UI_LAYOUT:'界面错位/遮挡', UI_MODEL:'模型/贴图异常', UI_ANIM:'特效/动画异常',
+      SOC_CHAT:'聊天/语音异常', SOC_FRIEND:'好友/公会异常', SOC_MAIL:'邮件/附件异常', OTHER:'其他/无法归类'
+    };
+
+    const CONFIRMED = [
+      { id:'T202611290001', title:'副本加载到 90% 黑屏', player:'player01', platform:'Android', version:'1.8.3',
+        final:'CLIENT_CRASH', ai:'CLIENT_CRASH', who:'admin', at:'2026-11-29 21:48', note:'已采纳 AI 建议',
+        desc:'进入「深渊回廊」副本，加载到 90% 就黑屏，退出重进也一样。手机是小米 14，系统是 HyperOS 2.0，今天更新 1.8.3 之后才出现。',
+        attachments:[{type:'image',name:'战斗黑屏_01.png'},{type:'image',name:'加载进度_90.png'},{type:'video',name:'复现录像_00-12.mp4'}], confidence:92 },
+      { id:'T202611290002', title:'充值 328 元未到账', player:'player88', platform:'iOS', version:'1.8.3',
+        final:'PAY_NOT_ARRIVED', ai:'PAY_NOT_ARRIVED', who:'admin', at:'2026-11-29 21:35', note:'已采纳 AI 建议',
+        desc:'21 点在商城充值 328 元购买月卡，扣款成功但游戏内一直没到账，重启也没有。',
+        attachments:[{type:'image',name:'支付凭证.png'}], confidence:96 },
+      { id:'T202611290003', title:'任务完成后没有给奖励', player:'player17', platform:'Android', version:'1.8.2',
+        final:'QUEST_REWARD', ai:'QUEST_REWARD', who:'admin', at:'2026-11-29 21:12', note:'已采纳 AI 建议',
+        desc:'主线任务「遗失的信标」已经显示完成，但奖励弹窗没有出现，背包里也没有收到道具。',
+        attachments:[{type:'image',name:'任务完成界面.png'}], confidence:84 },
+      { id:'T202611290004', title:'登录时一直提示验证失败', player:'player05', platform:'PC', version:'1.8.3',
+        final:'ACC_LOGIN', ai:'NET_LOGIN_TIMEOUT', who:'admin', at:'2026-11-29 20:58', note:'人工纠正：实为登录验证问题',
+        desc:'PC 端登录器输入账号密码后提示「验证失败」，同一账号在手机上可以正常登录。',
+        attachments:[{type:'image',name:'登录报错.png'}], confidence:71 },
+      { id:'T202611290005', title:'角色界面按钮被遮挡', player:'player42', platform:'iOS', version:'1.8.3',
+        final:'UI_LAYOUT', ai:'UI_LAYOUT', who:'admin', at:'2026-11-29 20:40', note:'已采纳 AI 建议',
+        desc:'iPhone 15 上角色界面右下角的「装备」按钮被底部菜单挡住，点不到。',
+        attachments:[{type:'image',name:'界面遮挡.png'}], confidence:78 },
+      { id:'T202611290006', title:'公会频道消息发不出去', player:'player23', platform:'Android', version:'1.8.1',
+        final:'SOC_CHAT', ai:'SOC_CHAT', who:'admin', at:'2026-11-29 20:21', note:'已采纳 AI 建议',
+        desc:'在公会频道发消息一直转圈，世界频道正常，退出公会后重新加入也不行。',
+        attachments:[{type:'image',name:'公会频道.png'}], confidence:81 }
+    ];
+
+    let filter = 'all', query = '';
+
+    function renderList() {
+      const list = CONFIRMED.filter(t => {
+        if (filter === 'adopted' && t.final !== t.ai) return false;
+        if (filter === 'corrected' && t.final === t.ai) return false;
+        if (query && !(`${t.id} ${t.title} ${CATEGORY_NAMES[t.final]} ${t.who}`.toLowerCase().includes(query.toLowerCase()))) return false;
+        return true;
+      });
+      Proto.$('#confirmed-rows').innerHTML = list.map(t => `
+        <div class="confirmed-row" onclick="openModal('${t.id}')">
+          <span class="tno">${t.id}</span>
+          <span class="title">${t.title}<small>${t.player} · ${t.platform} ${t.version}</small></span>
+          <span class="final-cat">${CATEGORY_NAMES[t.final]}</span>
+          <span class="who">${t.who}</span>
+          <span class="when">${t.at}</span>
+        </div>`).join('');
+      Proto.$('#list-count').textContent = `共 ${list.length} 条 · 按确认时间倒序`;
+    }
+
+    function openModal(id) {
+      const t = CONFIRMED.find(x => x.id === id);
+      if (!t) return;
+      Proto.$('#mh-tno').textContent = `${t.id} · 已确认`;
+      Proto.$('#mh-title').textContent = t.title;
+      Proto.$('#modal-quote').textContent = t.desc;
+      Proto.$('#modal-meta').innerHTML = `
+        <div class="readonly-item"><div class="k">玩家</div><div class="v">${t.player}</div></div>
+        <div class="readonly-item"><div class="k">平台 / 版本</div><div class="v">${t.platform} ${t.version}</div></div>`;
+      Proto.$('#modal-attachments').innerHTML = t.attachments.map(a => `
+        <div class="upload-item ${a.type==='video'?'video':''}">
+          <div class="mock-shot"></div>${a.type==='video'?'<div class="play-btn">▶</div>':''}
+          <div class="file-name">${a.name}</div>
+        </div>`).join('');
+      const corrected = t.final !== t.ai;
+      Proto.$('#confirm-banner').innerHTML = `
+        <span style="font-size:22px">${corrected ? '✎' : '✓'}</span>
+        <div><div class="big">${CATEGORY_NAMES[t.final]}</div>
+        <div style="font-size:11px;opacity:.75">${corrected ? '管理员人工纠正了 AI 建议' : '管理员采纳了 AI 建议'}</div></div>`;
+      Proto.$('#confirm-meta').innerHTML = `
+        <div class="readonly-item"><div class="k">确认人</div><div class="v">${t.who}</div></div>
+        <div class="readonly-item"><div class="k">确认时间</div><div class="v">${t.at}</div></div>
+        <div class="readonly-item"><div class="k">最终分类</div><div class="v">${t.final}</div></div>
+        <div class="readonly-item"><div class="k">AI 建议</div><div class="v">${CATEGORY_NAMES[t.ai]}</div></div>`;
+      Proto.$('#modal-ai').innerHTML = `
+        <div class="ai-card">
+          <div class="ai-card-head">
+            <div><div class="ai-label">AI SUGGESTION AT THAT TIME</div><h3 style="font-size:18px">${CATEGORY_NAMES[t.ai]}</h3></div>
+            <div class="confidence"><strong>${t.confidence}%</strong><span>置信度</span></div>
+          </div>
+          <p class="ai-reason">${corrected ? 'AI 当时建议 '+CATEGORY_NAMES[t.ai]+'，管理员结合实际情况纠正为 '+CATEGORY_NAMES[t.final]+'。' : 'AI 建议与最终分类一致，管理员一键采纳。'}</p>
+        </div>`;
+      Proto.$('#modal-note').textContent = '备注：' + t.note;
+      Proto.$('#detail-modal').classList.add('show');
+      document.body.style.overflow = 'hidden';
+      Proto.$('#mh-close').focus();
+    }
+    function closeModal() {
+      Proto.$('#detail-modal').classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    Proto.$('#mh-close').addEventListener('click', closeModal);
+    Proto.$('#btn-close-foot').addEventListener('click', closeModal);
+    Proto.$('#detail-modal').addEventListener('click', e => { if (e.target === Proto.$('#detail-modal')) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && Proto.$('#detail-modal').classList.contains('show')) closeModal(); });
+    Proto.$('#ticket-search').addEventListener('input', e => { query = e.target.value.trim(); renderList(); });
+    Proto.$$('.filter-pill').forEach(btn => btn.addEventListener('click', () => {
+      Proto.$$('.filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); filter = btn.dataset.filter; renderList();
+    }));
+    Proto.$('#btn-refresh').addEventListener('click', () => { renderList(); Proto.toast('列表已刷新'); });
+    Proto.$('#admin-name').textContent = localStorage.getItem('gbt_admin') || 'admin';
+    renderList();
+  </script>
+</body>
+</html>

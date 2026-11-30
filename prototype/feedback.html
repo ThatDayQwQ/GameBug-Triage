@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>提交 Bug 反馈 · 星轨纪元</title>
+  <link rel="stylesheet" href="assets/prototype.css" />
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="grid-bg"></div>
+  <div class="page-layer">
+    <header class="topbar">
+      <a class="brand" href="index.html">
+        <div class="brand-mark">星</div>
+        <div class="brand-text"><strong>星轨纪元</strong><span>BUG FEEDBACK</span></div>
+      </a>
+      <span class="chip cyan">客服中心</span>
+      <div class="spacer"></div>
+      <span class="muted" style="font-size:11px">工单会在 24 小时内处理</span>
+      <div class="user">
+        <div class="avatar" id="user-avatar">P1</div>
+        <span id="user-name">player01</span>
+        <a href="user-login.html" class="muted" style="font-size:11px;margin-left:6px">退出</a>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="feedback-head">
+        <div class="eyebrow">REPORT A BUG / 01</div>
+        <h1>提交 Bug 反馈</h1>
+        <p>尽量描述清楚「在什么场景、做了什么、发生了什么」。截图和视频会帮我们更快定位问题。</p>
+      </div>
+
+      <div class="feedback-grid">
+        <form class="panel form-card" id="feedback-form" novalidate>
+          <section class="form-section" style="margin-top:0;padding-top:0;border-top:0">
+            <h2 class="section-title"><span class="index">01</span> 问题信息</h2>
+            <div class="form-row">
+              <div class="field" id="field-title" style="margin-bottom:0">
+                <label>Bug 标题</label>
+                <input class="input" id="bug-title" value="副本加载到 90% 黑屏" placeholder="一句话描述问题" maxlength="80" />
+                <div class="field-error">请填写 Bug 标题</div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field" id="field-content" style="margin-bottom:0">
+                <label>问题描述</label>
+                <textarea class="textarea" id="bug-content" maxlength="500" placeholder="在什么场景、做了什么、发生了什么？">进入「深渊回廊」副本，加载到 90% 就黑屏，退出重进也一样。手机是小米 14，系统是 HyperOS 2.0，今天更新 1.8.3 之后才出现。</textarea>
+                <div class="field-error">请填写问题描述</div>
+                <div class="char-count" id="char-count">0 / 500</div>
+              </div>
+            </div>
+            <div class="form-row two">
+              <div class="field" style="margin-bottom:0">
+                <label>平台</label>
+                <div class="segmented">
+                  <label><input type="radio" name="platform" value="Android" checked /><span>Android</span></label>
+                  <label><input type="radio" name="platform" value="iOS" /><span>iOS</span></label>
+                  <label><input type="radio" name="platform" value="PC" /><span>PC</span></label>
+                </div>
+              </div>
+              <div class="field" id="field-version" style="margin-bottom:0">
+                <label>客户端版本</label>
+                <input class="input" id="bug-version" value="1.8.3" placeholder="例如 1.8.3" />
+                <div class="field-error">请填写客户端版本</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h2 class="section-title"><span class="index">02</span> 问题分类</h2>
+            <div class="field" id="field-category" style="margin-bottom:0">
+              <div class="category-grid" id="category-grid"></div>
+              <div class="field-error">请选择一个最接近的问题分类</div>
+            </div>
+            <div class="form-tip"><b>◆</b><span>分类拿不准？选一个最接近的即可。系统会根据描述帮你校正，运营最终确认。</span></div>
+          </section>
+
+          <section class="form-section">
+            <h2 class="section-title"><span class="index">03</span> 截图 / 视频 <span class="upload-count" id="upload-count">3 / 9</span></h2>
+            <div class="upload-zone" id="upload-zone">
+              <div class="upload-icon">↑</div>
+              <strong>拖拽截图或视频到这里，或点击上传</strong>
+              <small>支持 JPG / PNG / MP4 / MOV，最多 9 个文件，单个不超过 50MB</small>
+            </div>
+            <input id="file-input" type="file" accept="image/*,video/*" multiple style="display:none" />
+            <div class="upload-grid" id="upload-grid"></div>
+          </section>
+
+          <div class="form-actions">
+            <div class="submit-hint">提交后将自动进入 <b>AI 预分诊</b>，运营会尽快确认。</div>
+            <button class="btn btn-primary" id="btn-submit" type="submit">提交反馈</button>
+          </div>
+        </form>
+
+        <aside>
+          <div class="panel side-card">
+            <h3 class="side-title">提交后会发生什么</h3>
+            <div class="steps">
+              <div class="step"><div class="num">1</div><div><strong>收到工单</strong><p>系统生成唯一工单号，进入分诊队列。</p></div></div>
+              <div class="step"><div class="num">2</div><div><strong>AI 预分诊</strong><p>结合历史工单和分类知识，给出建议分类。</p></div></div>
+              <div class="step"><div class="num">3</div><div><strong>运营确认</strong><p>管理员确认或纠正分类，问题进入处理流程。</p></div></div>
+            </div>
+          </div>
+          <div class="panel side-card">
+            <h3 class="side-title">提交小贴士</h3>
+            <div class="notice"><strong>截图和视频放一起上传即可。</strong><br />视频建议控制在 30 秒内，能看清复现步骤最有帮助。</div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script>
+    const CATEGORIES = [
+      ['CLIENT_CRASH', '闪退/崩溃'], ['CLIENT_LAG', '卡顿/掉帧'], ['CLIENT_FREEZE', '卡死无响应'],
+      ['CLIENT_INSTALL', '安装/更新失败'], ['NET_DISCONNECT', '断线重连'], ['NET_LATENCY', '高延迟/掉线'],
+      ['NET_LOGIN_TIMEOUT', '登录超时'], ['GAMEPLAY_SKILL', '技能异常'], ['GAMEPLAY_DAMAGE', '伤害数值异常'],
+      ['GAMEPLAY_DUNGEON', '副本进度/结算异常'], ['GAMEPLAY_MATCH', '匹配/组队异常'], ['QUEST_STUCK', '任务无法完成'],
+      ['QUEST_REWARD', '奖励未发放'], ['ACTIVITY_RULE', '活动规则/入口异常'], ['PAY_NOT_ARRIVED', '充值未到账'],
+      ['PAY_DOUBLE', '重复扣款'], ['PAY_PRODUCT', '商品/价格错误'], ['ACC_LOGIN', '登录失败'],
+      ['ACC_BAN', '封禁/申诉'], ['ACC_LOST', '盗号/找回'], ['UI_LAYOUT', '界面错位/遮挡'],
+      ['UI_MODEL', '模型/贴图异常'], ['UI_ANIM', '特效/动画异常'], ['SOC_CHAT', '聊天/语音异常'],
+      ['SOC_FRIEND', '好友/公会异常'], ['SOC_MAIL', '邮件/附件异常'], ['OTHER', '其他/无法归类']
+    ];
+
+    const grid = Proto.$('#category-grid');
+    grid.innerHTML = CATEGORIES.map(([code, name], i) => `
+      <label class="category-option">
+        <input type="radio" name="category" value="${code}" ${code === 'CLIENT_LAG' ? 'checked' : ''} />
+        <span>${name}</span>
+      </label>`).join('');
+
+    const user = localStorage.getItem('gbt_user') || 'player01';
+    Proto.$('#user-name').textContent = user;
+    Proto.$('#user-avatar').textContent = user.slice(0, 1).toUpperCase() + (/\d/.test(user.slice(-1)) ? user.slice(-1) : '');
+
+    const content = Proto.$('#bug-content');
+    const counter = Proto.$('#char-count');
+    const updateCounter = () => { counter.textContent = `${content.value.length} / 500`; };
+    content.addEventListener('input', updateCounter);
+    updateCounter();
+
+    const uploadGrid = Proto.$('#upload-grid');
+    const uploadCount = Proto.$('#upload-count');
+    const uploadZone = Proto.$('#upload-zone');
+    const fileInput = Proto.$('#file-input');
+    let attachmentCount = 0;
+
+    function updateCount() {
+      attachmentCount = uploadGrid.querySelectorAll('.upload-item').length;
+      uploadCount.textContent = `${attachmentCount} / 9`;
+      uploadZone.style.borderColor = attachmentCount === 0 ? 'rgba(217, 74, 90, .45)' : '';
+    }
+
+    function mockItem(name, isVideo) {
+      const item = document.createElement('div');
+      item.className = 'upload-item' + (isVideo ? ' video' : '');
+      item.innerHTML = `
+        <div class="mock-shot"></div>
+        ${isVideo ? '<div class="play-btn">▶</div>' : ''}
+        <div class="file-name">${name}</div>
+        <button class="remove" type="button">×</button>`;
+      item.querySelector('.remove').onclick = () => { item.remove(); updateCount(); };
+      uploadGrid.appendChild(item);
+    }
+
+    function realItem(file) {
+      const isVideo = (file.type || '').startsWith('video');
+      const item = document.createElement('div');
+      item.className = 'upload-item' + (isVideo ? ' video' : '');
+      const url = URL.createObjectURL(file);
+      if (isVideo) {
+        item.innerHTML = `
+          <video class="real-video" src="${url}" muted playsinline preload="metadata"></video>
+          <div class="play-btn">▶</div>
+          <div class="file-name">${file.name}</div>
+          <button class="remove" type="button">×</button>`;
+        const video = item.querySelector('video');
+        const play = item.querySelector('.play-btn');
+        play.onclick = () => { video.paused ? video.play() : video.pause(); play.textContent = video.paused ? '▶' : 'Ⅱ'; };
+      } else {
+        item.innerHTML = `
+          <img src="${url}" alt="${file.name}" />
+          <div class="file-name">${file.name}</div>
+          <button class="remove" type="button">×</button>`;
+      }
+      item.querySelector('.remove').onclick = () => { URL.revokeObjectURL(url); item.remove(); updateCount(); };
+      uploadGrid.appendChild(item);
+    }
+
+    function handleFiles(fileList) {
+      const files = [...fileList];
+      const room = 9 - uploadGrid.querySelectorAll('.upload-item').length;
+      if (room <= 0) { Proto.toast('最多上传 9 个文件'); return; }
+      let accepted = 0;
+      files.slice(0, room).forEach(file => {
+        if (file.size > 50 * 1024 * 1024) { Proto.toast(`${file.name} 超过 50MB，已跳过`); return; }
+        realItem(file);
+        accepted++;
+      });
+      if (files.length > room) Proto.toast('最多上传 9 个文件，多余文件已忽略');
+      updateCount();
+      if (accepted) Proto.toast(`已添加 ${accepted} 个附件`);
+    }
+
+    uploadZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => { handleFiles(e.target.files); fileInput.value = ''; });
+    ['dragenter', 'dragover'].forEach(evt => uploadZone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    }));
+    ['dragleave', 'drop'].forEach(evt => uploadZone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+    }));
+    uploadZone.addEventListener('drop', (e) => handleFiles(e.dataTransfer.files));
+
+    // 初始示例附件：2 张截图 + 1 个视频
+    mockItem('战斗黑屏_01.png', false);
+    mockItem('加载进度_90.png', false);
+    mockItem('复现录像_00-12.mp4', true);
+    updateCount();
+
+    const form = Proto.$('#feedback-form');
+    const submitBtn = Proto.$('#btn-submit');
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const title = Proto.$('#bug-title');
+      const version = Proto.$('#bug-version');
+      const category = form.querySelector('input[name="category"]:checked');
+
+      Proto.$('#field-title').classList.toggle('error', !title.value.trim());
+      Proto.$('#field-content').classList.toggle('error', !content.value.trim());
+      Proto.$('#field-version').classList.toggle('error', !version.value.trim());
+      Proto.$('#field-category').classList.toggle('error', !category);
+
+      if (!title.value.trim() || !content.value.trim() || !version.value.trim() || !category) {
+        Proto.toast('请补全标题、描述、版本和分类');
+        return;
+      }
+      if (uploadGrid.querySelectorAll('.upload-item').length === 0) {
+        Proto.toast('请至少上传一张截图或一段视频');
+        uploadZone.style.borderColor = 'rgba(217, 74, 90, .55)';
+        return;
+      }
+
+      Proto.setLoading(submitBtn, '提交中…');
+      setTimeout(() => {
+        const no = Proto.ticketNo();
+        sessionStorage.setItem('gbt_last_ticket', no);
+        sessionStorage.setItem('gbt_last_category', category.value);
+        location.href = 'feedback-success.html?ticket=' + encodeURIComponent(no);
+      }, 900);
+    });
+  </script>
+</body>
+</html>
