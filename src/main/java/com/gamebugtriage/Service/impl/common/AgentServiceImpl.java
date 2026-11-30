@@ -96,20 +96,19 @@ public class AgentServiceImpl implements AgentService {
      *
      * <p><b>关键行为</b>：WebClient POST Python {@code /chat/stream}，收
      * {@code Flux<ServerSentEvent<String>>}；Java 是"解码 SSE → 重新编码"，非字节级透传。
+     * <b>P5 起不再传 collection_name</b>——Python 侧拆成 search_spec / search_cases 两个 tool
+     * 各自写死目标库，请求里带集合名已无意义（Python 会忽略），去掉后跨服务契约更干净。
      *
-     * <p><b>异常/边界</b>：{@code onErrorResume} 把流内错误转成 {@code event=error} 帧；
-     * 但 {@code Map.of} 的 NPE 若因 collectionName 为 null 而发生，出现在返回 Flux 之前，
-     * 不在该兜底范围内。
+     * <p><b>异常/边界</b>：{@code onErrorResume} 把流内错误转成 {@code event=error} 帧。
      */
     @Override
-    public Flux<ServerSentEvent<String>> chatStream(String sessionId, Integer userId, String question, String collectionName) {
-        // 组下游 body：下划线键名 + 驼峰值转换；user_id 来自 JWT，前端无法冒充
-        // 同 Map.of：collectionName 为 null 会在此抛 NPE，且发生在方法返回 Flux 之前
+    public Flux<ServerSentEvent<String>> chatStream(String sessionId, Integer userId, String question) {
+        // 组下游 body：下划线键名；user_id 来自 JWT，前端无法冒充。
+        // 不再包含 collection_name：检索目标由 Python 的两个 tool 内部决定。
         Map<String, Object> body = Map.of(
                 "session_id", sessionId,
                 "user_id", userId,
-                "question", question,
-                "collection_name", collectionName
+                "question", question
         );
         // 声明式地组装响应式调用：此刻并未真正发请求，订阅后才由 WebClient 发出
         return webClient.post()

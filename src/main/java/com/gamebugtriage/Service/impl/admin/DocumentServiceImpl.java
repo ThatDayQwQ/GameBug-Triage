@@ -29,8 +29,8 @@ import java.util.UUID;
  *       僵尸记录 + OSS 孤儿对象，这是本链路最严重的问题。</li>
  *   <li><b>OSS 公网直链</b>：{@code AliOssUtil.uploadFile} 拼的是 bucket 公网可读直链，
  *       无签名/ACL，拿到链接即可下载原始文档。</li>
- *   <li><b>collectionName 前端直传</b>：这里只做"空值兜底"，从不校验用户是否有权访问该集合
- *       （横向越权 P0）；对比 userId 由 JWT 取、前端伪造不了。</li>
+ *   <li><b>目标集合固定为 gamebug_spec</b>：P5 起不再接收前端传的 collectionName，
+ *       从入口消掉「前端指定集合」的横向越权面（与 chat 的两个 tool 写死库同一思路）。</li>
  *   <li><b>Mapper 空接口 ≠ 无 DB 交互</b>：{@code DocumentMapper} 空接口继承 {@code BaseMapper}，
  *       SQL 由 MyBatis-Plus 运行时生成；{@code insert} 后 {@code document.getId()} 能取到值，
  *       靠的是自增主键回填。</li>
@@ -38,6 +38,9 @@ import java.util.UUID;
  */
 @Service
 public class DocumentServiceImpl extends ServiceImpl<DocumentMapper, Document> implements DocumentService {
+
+    /** 知识库文档固定写入的集合名：分类判定规范库 */
+    private static final String SPEC_COLLECTION = "gamebug_spec";
 
     /** OSS 上传工具：产出公网可读直链 fileUrl（无签名、无 ACL） */
     @Autowired
@@ -60,18 +63,16 @@ public class DocumentServiceImpl extends ServiceImpl<DocumentMapper, Document> i
      * status=0 记录不会回滚（僵尸记录），OSS 上的对象也不会清理（孤儿对象）。
      *
      * @param file 上传的文件
-     * @param collectionName 目标集合名，前端直传、未校验访问权，空则兜底 gamebug_spec
      * @return 文档记录（含最终 status 与 chunkCount）
      */
     @Override
-    public Document create(MultipartFile file,String collectionName) {
+    public Document create(MultipartFile file) {
+        // 目标集合固定为规范库：P5 起不再接收前端传的 collectionName，
+        // 从入口消掉「前端指定集合」的越权面（与 chat 的两个 tool 写死库同一思路）
+        final String collectionName = SPEC_COLLECTION;
         // 提到 try 外：异常路径的 catch 里要靠它把已落库的记录回写成失败态
         Document document = null;
         try {
-            // 空集合名兜底为默认集合，与 chatStream 漏 @Valid 导致的 Map.of NPE 形成对比
-            if (collectionName == null || collectionName.isBlank()) {
-                collectionName = "gamebug_spec";
-            }
             String originalFilename = file.getOriginalFilename();
             String extension = "";
             // 取扩展名（含点）；无文件名或无点则留空，避免后面拼出 ".null" 之类的脏后缀
@@ -136,7 +137,7 @@ public class DocumentServiceImpl extends ServiceImpl<DocumentMapper, Document> i
      * 列出文档记录。
      *
      * <p><b>关键行为</b>：{@code selectList(null)} 无 WHERE 条件，返回全表；不按当前用户或
-     * collectionName 过滤，越权面的一部分。
+     * collectionName 过滤。
      *
      * @return 文档列表（全表）
      */
@@ -144,6 +145,29 @@ public class DocumentServiceImpl extends ServiceImpl<DocumentMapper, Document> i
     public List<Document> list() {
         // null 条件 = 不过滤，全表返回
         return baseMapper.selectList(null);
+    }
+
+    /**
+     * 按主键查询文档详情，供管理端详情弹窗与「下载文档」使用。
+     *
+     * <p><b>参数来源</b>：Controller 的 path 变量 id。
+     *
+     * <p><b>关键行为</b>：{@code selectById} 直接返回实体，{@code fileUrl} 是 OSS 公网直链，
+     * 前端新窗口打开即下载（方案 A：无鉴权、无有效期）。
+     *
+     * <p><b>异常/边界</b>：文档不存在抛 {@code BusinessException("文档不存在")}，
+     * 由全局异常处理器转成 HTTP 200 + code:1。
+     *
+     * @param id 文档主键
+     * @return 文档记录
+     */
+    @Override
+    public Document getById(Long id) {
+        Document document = baseMapper.selectById(id);
+        if (document == null) {
+            throw new BusinessException("文档不存在");
+        }
+        return document;
     }
 
 }

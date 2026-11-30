@@ -163,7 +163,7 @@ curl -X POST http://127.0.0.1:8000/documents/ingest \
     "file_url": "https://your-oss-bucket/doc.pdf",
     "file_name": "doc.pdf",
     "file_type": "pdf",
-    "collection_name": "gamebug_kb"
+    "collection_name": "gamebug_spec"
   }'
 ```
 
@@ -178,7 +178,7 @@ curl -N -X POST http://127.0.0.1:8000/chat/stream \
     "session_id": "s1",
     "user_id": 1,
     "question": "这份文档里栈满的条件是什么？",
-    "collection_name": "gamebug_kb"
+    "collection_name": "gamebug_spec"
   }'
 ```
 

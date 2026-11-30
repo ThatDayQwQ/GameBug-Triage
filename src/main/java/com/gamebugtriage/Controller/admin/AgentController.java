@@ -47,16 +47,19 @@ public class AgentController {
     /**
      * 接收前端流式问答请求，补上 JWT 中的 userId 后转交下游。
      *
-     * <p><b>参数来源</b>：{@code sessionId/question/collectionName} 来自前端 JSON 请求体（驼峰命名），
+     * <p><b>参数来源</b>：{@code sessionId/question} 来自前端 JSON 请求体（驼峰命名），
      * {@code userId} 不信任前端，改从 {@link ThreadLocalUtil} 的 JWT claims 中取。
      *
      * <p><b>关键行为</b>：返回 {@link Flux}，由容器按 {@code text/event-stream} 写出；Java 侧是
      * "解码 SSE → 重新编码"，并非字节级透传；驼峰→下划线转换在 AgentServiceImpl 中完成。
      *
-     * <p><b>异常/边界</b>：本方法没有 {@code @Valid} 且 collectionName 无默认值，缺省时下游
-     * {@code Map.of} 的 NPE 发生在返回 Flux 之前，流内 onErrorResume 兜不住。
+     * <p><b>P5 起不再下传 collectionName</b>：Python 侧拆成 search_spec / search_cases 两个 tool，
+     * 各自写死目标库；请求体里的 collectionName 字段保留但不再读取，避免旧前端报错。
      *
-     * @param chatRequest 前端请求体（sessionId / question / collectionName，均为驼峰）
+     * <p><b>异常/边界</b>：下游异常由 AgentServiceImpl 的 {@code onErrorResume} 转成
+     * {@code event=error} 帧，前端能按 SSE 正常解析。
+     *
+     * @param chatRequest 前端请求体（sessionId / question 必填）
      * @return 服务端推送事件流，答题帧与错误帧（event=error）走同一条流
      */
     @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
@@ -65,13 +68,11 @@ public class AgentController {
         Map<String, Object> claims = ThreadLocalUtil.getThreadLocal();
         // userId 只认 JWT 里的 id：请求体里即便塞了 user_id 也影响不到这里，无法冒充他人
         Integer userId = (Integer) claims.get("id");
-        // 透传业务字段并补上 userId；跨服务改名（驼峰→下划线）在 AgentServiceImpl 的 Map.of 里做，
-        // 本层只负责原样转发，不做集合访问权校验（越权风险的根源）
+        // 只透传业务字段并补上 userId；检索目标库由 Python 的两个 tool 决定，这里不再传集合名
         return agentService.chatStream(
                 chatRequest.getSessionId(),
                 userId,
-                chatRequest.getQuestion(),
-                chatRequest.getCollectionName()
+                chatRequest.getQuestion()
         );
     }
 }

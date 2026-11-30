@@ -46,24 +46,25 @@ public interface AgentService {
     /**
      * 发起一次流式问答，返回 SSE 事件流。
      *
-     * <p><b>参数来源</b>：{@code sessionId/question/collectionName} 来自前端（驼峰），
-     * {@code userId} 由 Controller 从 JWT claims 中补入，前端伪造不了。
+     * <p><b>参数来源</b>：{@code sessionId/question} 来自前端，{@code userId} 由 Controller
+     * 从 JWT claims 中补入，前端伪造不了。
      *
      * <p><b>关键行为</b>：WebClient POST Python {@code /chat/stream}，把响应体按
      * {@link ServerSentEvent}{@code <String>} 解码成 {@link Flux}；Java 侧"解码 SSE →
-     * 重新编码"，不是字节级透传；跨服务字段由驼峰转下划线在 impl 中完成。
+     * 重新编码"，不是字节级透传。
      *
-     * <p><b>异常/边界</b>：下游异常经 {@code onErrorResume} 转成 {@code event=error} 帧返回，
-     * 但该兜底只覆盖流内错误——若 collectionName 为 null 触发 {@code Map.of} NPE，发生在
-     * 返回 Flux 之前，此处兜不住。
+     * <p><b>P5 起不再有 collectionName 参数</b>：Python 侧已拆成 search_spec（查规范）与
+     * search_cases（查案例）两个 tool，各自写死目标库，请求里指定集合名已无意义。
+     * 这也顺带消掉了原来「前端直传 collectionName 造成横向越权」的面。
+     *
+     * <p><b>异常/边界</b>：下游异常经 {@code onErrorResume} 转成 {@code event=error} 帧返回。
      *
      * @param sessionId 会话 id，前端直传
-     * @param userId 当前登录用户 id，取自 JWT
+     * @param userId 当前登录管理员 id，取自 JWT
      * @param question 用户问题，前端直传
-     * @param collectionName 目标集合名，前端直传、未校验访问权
      * @return SSE 事件流，答题帧与错误帧混在同一条流里
      */
-    Flux<ServerSentEvent<String>> chatStream(String sessionId,Integer userId,String question,String collectionName);
+    Flux<ServerSentEvent<String>> chatStream(String sessionId,Integer userId,String question);
 
     /**
      * 同步请求 Python 对一条工单做 AI 分诊。
