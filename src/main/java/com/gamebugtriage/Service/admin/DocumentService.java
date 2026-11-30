@@ -24,7 +24,7 @@ public interface DocumentService {
      * 上传并入库单个文档，返回最终落库状态的文档记录。
      *
      * <p><b>参数来源</b>：{@code file} 为前端 multipart 文件；{@code collectionName} 前端直传，
-     * 实现中为空时兜底为 {@code gamebug_kb}。
+     * 实现中为空时兜底为 {@code gamebug_spec}。
      *
      * <p><b>关键行为</b>：OSS 上传 → MySQL 插 status=0 → 同步调 Python 入库 → 按 chunk_count
      * 回写 status=1/2，全程无事务。
@@ -33,7 +33,7 @@ public interface DocumentService {
      * 吞成 HTTP 200 的 {@code Result.error}。
      *
      * @param file 上传的文件
-     * @param collectionName 目标集合名，前端直传、未校验访问权，空值兜底 gamebug_kb
+     * @param collectionName 目标集合名，前端直传、未校验访问权，空值兜底 gamebug_spec
      * @return 文档记录（含 status 与 chunkCount）
      */
     Document create(MultipartFile file,String collectionName);

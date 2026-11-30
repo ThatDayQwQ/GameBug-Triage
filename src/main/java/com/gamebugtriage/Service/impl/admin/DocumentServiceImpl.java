@@ -18,7 +18,7 @@ import java.util.UUID;
 /**
  * 文档同步入库链路的核心实现（链路 A）。
  *
- * <p>完整流程：collectionName 空 → {@code gamebug_kb} → OSS 上传得公网直链 fileUrl →
+ * <p>完整流程：collectionName 空 → {@code gamebug_spec} → OSS 上传得公网直链 fileUrl →
  * MySQL 插一条 {@code status=0} 记录 → 经 {@link AgentService#ingestDocument} 用 RestClient
  * <b>同步</b> POST Python {@code /documents/ingest} 等 {@code chunk_count} → 按结果回写
  * {@code status=1}（成功）/ {@code status=2}（失败）。
@@ -60,7 +60,7 @@ public class DocumentServiceImpl extends ServiceImpl<DocumentMapper, Document> i
      * status=0 记录不会回滚（僵尸记录），OSS 上的对象也不会清理（孤儿对象）。
      *
      * @param file 上传的文件
-     * @param collectionName 目标集合名，前端直传、未校验访问权，空则兜底 gamebug_kb
+     * @param collectionName 目标集合名，前端直传、未校验访问权，空则兜底 gamebug_spec
      * @return 文档记录（含最终 status 与 chunkCount）
      */
     @Override
@@ -70,7 +70,7 @@ public class DocumentServiceImpl extends ServiceImpl<DocumentMapper, Document> i
         try {
             // 空集合名兜底为默认集合，与 chatStream 漏 @Valid 导致的 Map.of NPE 形成对比
             if (collectionName == null || collectionName.isBlank()) {
-                collectionName = "gamebug_kb";
+                collectionName = "gamebug_spec";
             }
             String originalFilename = file.getOriginalFilename();
             String extension = "";

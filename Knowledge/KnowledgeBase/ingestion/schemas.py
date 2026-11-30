@@ -19,7 +19,7 @@ class IngestRequest(BaseModel):
     file_url: OSS 公网直链，download_file 据此拉取文件字节。
     file_name: 原文件名，作为 metadata 让检索结果能标注来源。
     file_type: 扩展名（pdf/docx/md/txt），parse_bytes 据此选解析器。
-    collection_name: Milvus 集合名，向量隔离单位；未传时 Java 侧兜底 gamebug_kb。
+    collection_name: Milvus 集合名，向量隔离单位；未传时 Java 侧兜底 gamebug_spec。
     """
     doc_id: int
     file_url: str

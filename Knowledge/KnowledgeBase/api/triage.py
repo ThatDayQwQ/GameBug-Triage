@@ -21,9 +21,13 @@ app = FastAPI(title="Bug Triage")
 async def triage_endpoint(request: TriageRequest):
     """执行一次工单分诊。
 
-    参数:
-        request: Java 传来的分诊请求（工单文本 + 全量分类 + 版本号）。
-    返回:
-        TriageResponse：分类建议、置信度、候选、证据、降级标记。
+    Args:
+        request: Java `AgentServiceImpl.triage` 传来的分诊请求，FastAPI 按 Pydantic 模型
+            自动反序列化。含工单原文、全量分类卡、taxonomyVersion 等字段。
+
+    Returns:
+        TriageResponse：分类建议、置信度、优先级、候选、证据、降级标记。
+        本路由不做异常吞并——`triage()` 内部已全兜底，若仍抛异常说明是编程错误，
+        让 FastAPI 返 500，Java 侧 catch 后走自己的降级，双保险。
     """
     return await triage(request)

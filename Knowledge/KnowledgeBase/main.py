@@ -28,7 +28,15 @@ app.include_router(cases_app.router)
 
 @app.get("/healthz")
 def healthz():
-    """健康检查：Java 联调与脚本探测用，返回固定 ok。"""
+    """健康检查：Java 联调与脚本探测用，返回固定 ok。
+
+    Args:
+        无。不接收任何查询参数或请求体。
+
+    Returns:
+        {"status": "ok"}。不查数据库、不调 LLM、不碰 Milvus，只回答「进程还活着」，
+        用于联调时二分「服务没起」与「服务起了但业务报错」。
+    """
     return {"status": "ok"}
 
 # 直接运行本文件时用 uvicorn 起服务；0.0.0.0 便于容器/局域网访问

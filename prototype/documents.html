@@ -110,7 +110,7 @@
         <div class="field" style="margin-top:16px;margin-bottom:0">
           <label>目标知识库集合</label>
           <div style="display:flex;align-items:center;gap:8px">
-            <span class="doc-collection">gamebug_kb</span>
+            <span class="doc-collection">gamebug_spec</span>
             <span class="muted" style="font-size:11px">当前默认知识库</span>
           </div>
         </div>
@@ -147,17 +147,17 @@
   <script>
     const DOCS = [
       { id:'DOC-1001', title:'游戏 Bug 分类标准 v3', fileName:'bug-taxonomy-v3.pdf', type:'PDF', size:'2.4 MB', sizeBytes:2516582,
-        collection:'gamebug_kb', status:'SUCCESS', chunks:38, time:'2026-11-29 18:20' },
+        collection:'gamebug_spec', status:'SUCCESS', chunks:38, time:'2026-11-29 18:20' },
       { id:'DOC-1002', title:'常见玩家问题 FAQ（2026Q4）', fileName:'faq-2026q4.docx', type:'DOCX', size:'860 KB', sizeBytes:880640,
-        collection:'gamebug_kb', status:'SUCCESS', chunks:52, time:'2026-11-29 16:05' },
+        collection:'gamebug_spec', status:'SUCCESS', chunks:52, time:'2026-11-29 16:05' },
       { id:'DOC-1003', title:'1.8.3 版本已知问题清单', fileName:'known-issues-1.8.3.md', type:'MD', size:'18 KB', sizeBytes:18432,
         collection:'gamebug_bugcase', status:'PROCESSING', chunks:0, time:'2026-11-29 21:40' },
       { id:'DOC-1004', title:'客服话术模板', fileName:'cs-script-v2.txt', type:'TXT', size:'34 KB', sizeBytes:34816,
-        collection:'gamebug_kb', status:'SUCCESS', chunks:21, time:'2026-11-28 11:12' },
+        collection:'gamebug_spec', status:'SUCCESS', chunks:21, time:'2026-11-28 11:12' },
       { id:'DOC-1005', title:'1.8.2 版本更新公告', fileName:'release-1.8.2.pdf', type:'PDF', size:'1.1 MB', sizeBytes:1153434,
-        collection:'gamebug_kb', status:'FAILED', chunks:0, time:'2026-11-28 09:30' },
+        collection:'gamebug_spec', status:'FAILED', chunks:0, time:'2026-11-28 09:30' },
       { id:'DOC-1006', title:'支付问题处理规范', fileName:'payment-handbook.docx', type:'DOCX', size:'420 KB', sizeBytes:430080,
-        collection:'gamebug_kb', status:'SUCCESS', chunks:17, time:'2026-11-27 17:44' }
+        collection:'gamebug_spec', status:'SUCCESS', chunks:17, time:'2026-11-27 17:44' }
     ];
 
     let filter = 'all', query = '', selectedFile = null;
@@ -285,7 +285,7 @@
           type: ext,
           size: formatSize(selectedFile.size),
           sizeBytes: selectedFile.size,
-          collection: 'gamebug_kb',
+          collection: 'gamebug_spec',
           status: 'PROCESSING',
           chunks: 0,
           time: new Date().toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '-')

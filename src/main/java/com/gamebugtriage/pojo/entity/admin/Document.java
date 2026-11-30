@@ -47,7 +47,7 @@ public class Document {
     private Integer status;
     /**
      * Milvus 知识库集合名（向量隔离单位），来自前端直传；为空时 {@code DocumentServiceImpl.create}
-     * 兜底为 {@code gamebug_kb}。Java 不校验用户对该集合的访问权限 → 横向越权风险。
+     * 兜底为 {@code gamebug_spec}。Java 不校验用户对该集合的访问权限 → 横向越权风险。
      */
     private String collectionName;
     /** 分块数，Python :8000 入库成功后返回的 {@code chunk_count}，回写本表用于核对入库结果 */

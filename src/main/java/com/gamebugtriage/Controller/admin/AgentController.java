@@ -32,7 +32,7 @@ import java.util.Map;
  *   <li><b>Map.of 同步 NPE</b>：本方法<b>漏了 {@code @Valid}</b>，且 {@code ChatRequest.collectionName}
  *       无默认值；前端不传时下游 {@code Map.of(...)} 立即抛 NPE，且发生在返回 Flux <b>之前</b>，
  *       {@code onErrorResume} 捕获不到 → 落到全局异常，返回 HTTP 200 的 {@code Result.error}
- *       而非 SSE 流（对比入库链路有 {@code gamebug_kb} 兜底）。</li>
+ *       而非 SSE 流（对比入库链路有 {@code gamebug_spec} 兜底）。</li>
  *   <li><b>web + webflux 双栈</b>：{@code @RestController} 直接返回 {@link Flux}，依赖 webflux
  *       的响应类型支持，与工程里的 servlet 栈（RestClient）并存。</li>
  * </ul>

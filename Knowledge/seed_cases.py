@@ -7,6 +7,15 @@
 - 案例只放「症状 + 场景 + 触发 + 最终分类」，不放玩家昵称等隐私（设计文档 7.1）。
 - case_id 用 k001~k020 稳定主键（auto_id=False），重复运行会覆盖而非堆重复。
 - 灌完调用 invalidate_bm25 清缓存，确保 BM25 通道能检索到新案例。
+
+模块级常量：
+    SEED_CASES: 三元组列表 `[(case_id, 案例正文, metadata), ...]`。
+        - case_id: k001~k020，作为 Milvus 主键（auto_id=False 时必须显式给）；
+        - 案例正文: 固定四段式「[症状]/[场景]/[触发]/[最终分类]」，
+          与 api/cases.py 回流的新案例保持同一格式，检索侧无需区分来源；
+        - metadata: 含 category_code（供 triage 投票与候选聚合）、
+          source_type（KNOWN_ISSUE 表示人工整理的已知问题，区别于 FEEDBACK 回流）、
+          title（案例标题，供前端证据列表展示）。
 """
 
 import asyncio

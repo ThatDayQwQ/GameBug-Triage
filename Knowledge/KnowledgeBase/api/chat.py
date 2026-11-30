@@ -5,9 +5,10 @@
 "能力层生产 token 流"的源头，而不是单纯的转发层。
 
 本模块要交代的三个关键设计（都是跨 task / 跨服务才暴露的坑）：
-1. 请求级参数（collection_name、score_threshold）靠 contextvars 传给工具内部；
+1. 请求级参数（score_threshold、user_id）靠 contextvars 传给工具内部；
    ``set_request_context`` 必须放在 SSE 生成器内部调用——生成器运行在独立 task 里，
    只有在该 task 内设置，工具 task 才能经 contextvars 读到同一份值（放外面读不到）。
+   注意：collection 已不是请求级参数，两个检索 tool 各自写死目标库。
 2. ``astream(stream_mode="messages")`` 会把 ToolMessage（检索原文 / 联网结果）一并
    流出，必须只放行 AIMessageChunk，否则原文会被当成"回答"推给前端，并被 append_turn
    写进 Redis 历史，污染后续多轮记忆。
@@ -37,13 +38,16 @@ app = FastAPI(title="Knowledge Chat")
 class ChatRequest(BaseModel):
     """请求体：Java 转发层已把前端驼峰转成下划线命名。
 
-    字段来源差异是越权风险的根源：user_id 由 Java 从 JWT 取、前端伪造不了；
-    collection_name 却是前端直传，Python :8000 侧完全不校验访问权。
+    字段来源差异：user_id 由 Java 从 JWT 取、前端伪造不了，供工具层鉴权使用；
+    collection_name 仍由前端传，但 **Python 侧已不再使用它**——
+    两个检索 tool 各自写死目标库（search_spec→gamebug_spec / search_cases→gamebug_bugcase），
+    这样从根上消掉了「换个 collection 越权查别人库」的面。
+    字段保留仅为兼容尚未改动的旧前端。
     """
     session_id: str       # 会话 id，Redis 历史 key 的一部分
     user_id: int          # 从 JWT 解析出的用户 id，不可伪造
     question: str         # 本轮用户问题
-    collection_name: str  # Milvus 集合名，前端直传（无权限校验）
+    collection_name: str = ""  # 已废弃：保留兼容旧前端，Python 侧忽略此字段
 
 
 @app.post("/chat/stream")
@@ -85,12 +89,14 @@ async def chat_stream(req: ChatRequest):
         rid = uuid.uuid4().hex[:12]
         set_request_id(rid)
         # 必须在这里设置 contextvars：生成器是独立 task，工具 task 只有在其内部
-        # 设置才能继承到 collection_name / score_threshold；放到外层则读不到。
-        set_request_context(req.collection_name,
-                            score_threshold=DEFAULT_SCORE_THRESHOLD,
+        # 设置才能继承到阈值与 user_id；放到外层则读不到。
+        # 注意：collection 不再是请求级参数——两个检索 tool 各自写死目标库
+        # （search_spec→gamebug_spec / search_cases→gamebug_bugcase），
+        # 所以 req.collection_name 收到但不再使用，仅为兼容旧前端而保留字段。
+        set_request_context(score_threshold=DEFAULT_SCORE_THRESHOLD,
                             user_id=req.user_id)   # 供工具层鉴权
-        logger.info("[trace=%s] chat start user=%s session=%s collection=%s",
-                    rid, req.user_id, req.session_id, req.collection_name)
+        logger.info("[trace=%s] chat start user=%s session=%s (collection 已由 tool 决定)",
+                    rid, req.user_id, req.session_id)
 
         full = []  # 累积本次完整回答，用于 done 事件与写入 Redis 历史
         try:

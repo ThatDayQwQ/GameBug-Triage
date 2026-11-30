@@ -1,6 +1,7 @@
 package com.gamebugtriage.Service.impl.common;
 
 import com.gamebugtriage.Service.common.AgentService;
+import com.gamebugtriage.pojo.dto.admin.CaseIndexRequest;
 import com.gamebugtriage.pojo.dto.common.TriageRequest;
 import com.gamebugtriage.pojo.vo.common.TriageResponse;
 import com.gamebugtriage.utils.BusinessException;
@@ -49,7 +50,7 @@ public class AgentServiceImpl implements AgentService {
      * 同步请求 Python 对文档做分块与向量化入库。
      *
      * <p><b>参数来源</b>：DocumentServiceImpl 在 OSS 上传 + MySQL 插入 status=0 后传入；
-     * {@code collectionName} 前端直传、已被上层兜底为 gamebug_kb。
+     * {@code collectionName} 前端直传、已被上层兜底为 gamebug_spec。
      *
      * <p><b>关键行为</b>：用 RestClient 阻塞 POST {@code documents/ingest}，从响应 JSON 取
      * {@code chunk_count} 返回；{@code success!=true} 时返回 null，由上层回写 status=2。
@@ -161,6 +162,33 @@ public class AgentServiceImpl implements AgentService {
             return response;
         } catch (Exception e) {
             throw new BusinessException("调用python分诊失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 请求 Python 把纠正后的案例回流进案例库。
+     *
+     * <p><b>参数来源</b>：TicketServiceImpl.confirm 在「最终分类 ≠ AI 建议」时组装。
+     *
+     * <p><b>关键行为</b>：RestClient 阻塞 POST Python {@code /index/cases}，Python 侧
+     * upsert（case_id=ticket_工单号）并清 BM25 缓存。返回体只含 success/caseId，Java 不解析。
+     *
+     * <p><b>异常/边界</b>：任何失败都包装成 BusinessException 抛出；<b>调用方必须 catch</b>
+     * 并只记日志——工单确认已经落库，不能因回流失败而回滚。
+     *
+     * @param request 案例回流入参
+     */
+    @Override
+    public void indexCase(CaseIndexRequest request) {
+        try {
+            restClient.post()
+                    .uri("index/cases")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(request)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (Exception e) {
+            throw new BusinessException("案例回流失败：" + e.getMessage());
         }
     }
 }

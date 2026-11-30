@@ -16,7 +16,7 @@ import lombok.Data;
  * 漏了 {@code @Valid}，前端不传该字段时会一路传到 {@code Map.of(...)} 并立即抛 NPE；
  * 该异常发生在返回 {@code Flux} 之前，{@code onErrorResume} 捕获不到，最终落到全局异常处理器
  * 返回 HTTP 200 的 {@code Result.error}，而不是 SSE 的 {@code event=error}。
- * 对比文档入库链路的 {@code DocumentServiceImpl.create} 有 {@code gamebug_kb} 兜底。
+ * 对比文档入库链路的 {@code DocumentServiceImpl.create} 有 {@code gamebug_spec} 兜底。
  */
 @Data
 public class ChatRequest {

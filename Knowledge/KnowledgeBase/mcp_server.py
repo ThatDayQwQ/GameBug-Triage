@@ -19,8 +19,8 @@ load_dotenv()
 from mcp.server.fastmcp import FastMCP
 from .retrieval.retriever import retrieve
 
-# 未指定集合时的兜底名，与 Java 侧 gamebug_kb 保持一致；可经 .env 覆盖
-DEFAULT_COLLECTION = os.getenv("MCP_DEFAULT_COLLECTION", "gamebug_kb")
+# 未指定集合时的兜底名，与 Java 侧 gamebug_spec 保持一致；可经 .env 覆盖
+DEFAULT_COLLECTION = os.getenv("MCP_DEFAULT_COLLECTION", "gamebug_spec")
 
 mcp = FastMCP("private-kb-server")
 logger = logging.getLogger(__name__)
@@ -40,7 +40,7 @@ async def knowledge_search(
 
     Args:
         query: 用户自然语言问题。
-        collection_name: 知识库集合名（不同业务/用户隔离）；默认 gamebug_kb。
+        collection_name: 知识库集合名（不同业务/用户隔离）；默认 gamebug_spec。
         k: 返回最相关的 k 条 chunk，默认 4。
     Returns:
         拼好的文本（含来源文件名与相关度）；无结果或异常时返回中文提示字符串，

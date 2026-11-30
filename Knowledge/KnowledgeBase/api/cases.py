@@ -42,10 +42,14 @@ class CaseIndexRequest(BaseModel):
 async def index_case(req: CaseIndexRequest):
     """按 case_id upsert 一条纠正案例，并使 BM25 缓存失效。
 
-    参数:
-        req: 案例回流入参。
-    返回:
-        {success, caseId}，Java 侧只关心不抛异常。
+    Args:
+        req: 案例回流入参，Java `TicketServiceImpl.confirm` 在「管理员纠正了 AI 分类」时传来。
+            含 ticketNo（用作 case_id）、title/content/platform/appVersion（拼案例正文）、
+            categoryCode（管理员最终确认的分类）、playerCategoryCode（仅存 metadata 参考）。
+
+    Returns:
+        {"success": True, "caseId": "ticket_<工单号>"}。Java 侧只关心是否抛异常，
+        不解析返回体；upsert 失败会抛异常，由 Java 的 try-catch 记 warn 日志。
     """
     case_id = f"ticket_{req.ticketNo}"
     # 结构化案例文本：症状 + 场景 + 触发 + 最终分类，与检索侧的案例卡格式一致

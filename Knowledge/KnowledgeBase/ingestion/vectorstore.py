@@ -83,10 +83,15 @@ def upsert_case(case_id: str, text: str, metadata: dict) -> None:
     - upsert_case 用 auto_id=False + 显式 case_id，同一案例再纠正会**覆盖**旧向量，
       不堆重复——这正是「纠正后案例闭环」的要求。
 
-    参数:
-        case_id: 稳定主键，如 ticket_{工单id}，保证同一工单纠正多次仍是一条案例。
-        text: 案例正文（症状 + 场景 + 触发 + 最终分类），由 api/cases.py 拼好。
-        metadata: 至少含 category_code / source_type / title；retrieve 命中后据此还原来源。
+    Args:
+        case_id: 稳定主键，格式 `ticket_{工单号}`；同一工单多次纠正只覆盖这一条，
+            不会产生重复向量。
+        text: 案例正文，由 `api/cases.py` 拼成「[症状]/[场景]/[最终分类]」结构。
+        metadata: 写入向量的附加字段，至少含 category_code（供检索后投票）与
+            source_type（区分 KNOWN_ISSUE / FEEDBACK）；函数会补写 case_id 进 metadata。
+
+    Returns:
+        None。upsert 是同步调用，失败会抛 pymilvus 异常，由 `api/cases.py` 上游处理。
     """
     vs = build_vs("gamebug_bugcase", auto_id=False)
     doc = Document(page_content=text, metadata=metadata)
@@ -100,13 +105,15 @@ async def seed_cases(cases: list[tuple[str, str, dict]]) -> int:
     所以首次必须用 aadd_texts + ids 触发建表；后续重复执行会追加同 id 案例，
     Milvus 对重复主键的行为是覆盖，故本函数可重复跑。
 
-    <p>注意：aadd_texts 是协程，必须 await，否则"coroutine was never awaited"
+    注意：aadd_texts 是协程，必须 await，否则"coroutine was never awaited"
     会导致集合根本没建——P3 实测踩过这个坑。
 
-    参数:
-        cases: [(case_id, text, metadata), ...] 三元组列表。
-    返回:
-        实际写入条数。
+    Args:
+        cases: 三元组列表 `[(case_id, text, metadata), ...]`。case_id 需全局唯一
+            （种子数据用 k001~k020），text 是案例正文，metadata 至少含 category_code。
+
+    Returns:
+        实际提交写入的条数；cases 为空时返回 0 且不建集合。
     """
     if not cases:
         return 0

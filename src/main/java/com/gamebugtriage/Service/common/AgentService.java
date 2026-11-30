@@ -1,5 +1,6 @@
 package com.gamebugtriage.Service.common;
 
+import com.gamebugtriage.pojo.dto.admin.CaseIndexRequest;
 import com.gamebugtriage.pojo.dto.common.TriageRequest;
 import com.gamebugtriage.pojo.vo.common.TriageResponse;
 import org.springframework.http.codec.ServerSentEvent;
@@ -25,7 +26,7 @@ public interface AgentService {
      * 同步请求 Python 对已上传的文档做分块与向量化入库。
      *
      * <p><b>参数来源</b>：由 DocumentServiceImpl 在 OSS 上传 + MySQL 插入后传入；
-     * {@code docId} 是自增主键回填的文档 id，{@code collectionName} 由前端直传（空已被兜底为 gamebug_kb）。
+     * {@code docId} 是自增主键回填的文档 id，{@code collectionName} 由前端直传（空已被兜底为 gamebug_spec）。
      *
      * <p><b>关键行为</b>：用 RestClient 阻塞等待下游返回，成功时取 {@code chunk_count} 供上层回写
      * {@code status=1}，失败返回 null（上层回写 status=2）。
@@ -81,5 +82,22 @@ public interface AgentService {
      * @return 分诊建议；调用失败抛异常
      */
     TriageResponse triage(TriageRequest request);
+
+    /**
+     * 请求 Python 把「管理员纠正后的案例」回流进案例库（越用越准的闭环）。
+     *
+     * <p><b>参数来源</b>：由 {@code TicketServiceImpl.confirm} 在「管理员最终分类 ≠ AI 建议分类」
+     * 时组装——工单原文 + 管理员最终分类 + 玩家自报分类。
+     *
+     * <p><b>关键行为</b>：RestClient 阻塞 POST Python {@code /index/cases}，Python 侧按
+     * {@code case_id = "ticket_" + ticketNo} upsert（同工单多次纠正只覆盖一条），
+     * 并清掉 BM25 缓存让新案例立刻可被关键词通道检索到。
+     *
+     * <p><b>异常/边界</b>：调用失败抛 {@code BusinessException}；调用方必须 catch 并只记日志，
+     * <b>不能因为案例回流失败就回滚工单确认</b>——确认是主操作，回流是增强操作。
+     *
+     * @param request 案例回流入参
+     */
+    void indexCase(CaseIndexRequest request);
 
 }
