@@ -131,10 +131,16 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             // key=value=token，明文存 14 天：拦截器只判 key 存在，用来回答"token 是否被吊销"
             operation.set(token, token, 14, TimeUnit.DAYS);
             //保存用户的token到redis
-            // 以用户 id 建 Set，登记该用户所有 token，供改密/吊销时一次清空
+            // 以用户 id 建 Set，登记该用户所有 token，供登出/改密时精确清理
             String userTokensKey = "user_tokens:" + u.getId();
             stringRedisTemplate.opsForSet().add(userTokensKey, token);
-            stringRedisTemplate.expire(userTokensKey, 14, TimeUnit.DAYS);
+            // 只在 Set 还没有过期时间时设置 TTL（TTL=-1 表示永不过期）。
+            // 若每次登录都无条件 expire，只要用户 14 天内登录过一次，Set 就永远不过期，
+            // 里面的过期 token 会一直堆积——这是改造前的真实缺陷。
+            Long ttl = stringRedisTemplate.getExpire(userTokensKey, TimeUnit.SECONDS);
+            if (ttl == null || ttl < 0) {
+                stringRedisTemplate.expire(userTokensKey, 14, TimeUnit.DAYS);
+            }
             log.info("用户登录成功 - username:{}", u.getUsername());
             return Result.success(token);
         }
@@ -228,6 +234,44 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         // 再删集合本身，避免残留空 Set
         stringRedisTemplate.delete(userTokensKey);
         return Result.success();
+    }
+
+    /**
+     * 玩家登出：吊销当前 token，并从 user_tokens:{id} 移除该成员。
+     *
+     * <p><b>参数来源</b>：token 由 Controller 从 Authorization 头取，不接受请求体指定。
+     *
+     * <p><b>关键行为</b>：
+     * <ol>
+     *   <li>先 {@code parseToken} 解出 userId——需要它才能定位 Set；</li>
+     *   <li>删 {@code token→token}，拦截器随后判 key 不存在即回 401；</li>
+     *   <li>从 {@code user_tokens:{id}} {@code SREM} 掉该成员，避免 Set 里堆积已失效 token。</li>
+     * </ol>
+     *
+     * <p><b>异常/边界</b>：token 过期/非法/已登出时静默返回，不抛异常——登出必须幂等，
+     * 重复调用或拿着过期 token 调都不应报错。
+     *
+     * @param token 当前请求携带的 JWT
+     */
+    @Override
+    public void logout(String token) {
+        if (token == null || token.isBlank()) {
+            return;
+        }
+        // 先删吊销记录：即使后面解析 token 失败，这一步也已让 token 失效
+        stringRedisTemplate.delete(token);
+        try {
+            Map<String, Object> claims = jwtUtil.parseToken(token);
+            Integer userId = (Integer) claims.get("id");
+            if (userId != null) {
+                // SREM 而不是整删 Set：用户可能同时在别的设备登录，不能把其他 token 一起踢掉
+                stringRedisTemplate.opsForSet().remove("user_tokens:" + userId, token);
+            }
+            log.info("用户登出成功 - userId:{}", userId);
+        } catch (Exception e) {
+            // token 已过期或格式非法：token→token 已删，登出目的已达成，无需报错
+            log.warn("用户登出时解析 token 失败（已忽略）: {}", e.getMessage());
+        }
     }
 
     /**

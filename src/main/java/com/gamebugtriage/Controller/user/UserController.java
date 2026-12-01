@@ -156,4 +156,26 @@ public class UserController {
     public Result updatePwd(@RequestBody Map<String, String> params, @RequestHeader("Authorization") String token) {
         return userService.updatePwd(params, token);
     }
+
+    /**
+     * 玩家登出：吊销当前 token。
+     *
+     * <p><b>参数来源</b>：token 从 {@code Authorization} 请求头取，不接受请求体指定——
+     * 否则可以拿别人的 token 把他人踢下线。
+     *
+     * <p><b>关键行为</b>：JWT 无状态，服务端无法让 token 本身失效，只能删 Redis 里那条吊销记录；
+     * 删掉后拦截器判 key 不存在即回 401。同时从 {@code user_tokens:{id}} 移除该成员，
+     * 避免 Set 里堆积已失效 token。
+     *
+     * <p><b>异常/边界</b>：本接口<b>不</b>加入拦截器白名单——必须先通过拦截器拿到合法 token
+     * 才能吊销它。token 过期/已登出时 Service 静默返回，登出是幂等操作。
+     *
+     * @param token Authorization 请求头中的 JWT
+     * @return 空 {@link Result}
+     */
+    @PostMapping("/logout")
+    public Result<Void> logout(@RequestHeader("Authorization") String token) {
+        userService.logout(token);
+        return Result.success();
+    }
 }

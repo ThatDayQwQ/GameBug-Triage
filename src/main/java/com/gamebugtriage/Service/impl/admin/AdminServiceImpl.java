@@ -6,6 +6,7 @@ import com.gamebugtriage.mapper.admin.AdminMapper;
 import com.gamebugtriage.pojo.entity.admin.Admin;
 import com.gamebugtriage.utils.BusinessException;
 import com.gamebugtriage.utils.JwtUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -13,35 +14,47 @@ import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 管理员登录实现 —— 抄 {@code UserServiceImpl.judge} 的骨架，只把角色换成 ADMIN。
+ * 管理员账号实现 —— 与玩家侧 {@code UserServiceImpl} 采用同一套 token 存储结构。
  *
- * <p>链路：{@code /admin/login} → {@link #login} → {@code lambdaQuery} 查 admin 表 →
- * BCrypt 比对 → {@link JwtUtil#genToken} 签发带 {@code role=ADMIN} 的 claims →
- * token→token 明文写 Redis（14 天），供拦截器判断「是否被吊销」。
+ * <p>链路：{@code /admin/login} → {@link #login} → 查 admin 表 → BCrypt 比对 →
+ * 签发带 {@code role=ADMIN} 的 JWT → 写 {@code token→token} + 登记 {@code admin_tokens:{id}} Set。
+ * 登出走 {@link #logout} 清当前 token，{@link #revokeAllTokens} 用于全端下线。
+ *
+ * <p><b>为什么和玩家侧用同一套结构</b>：
+ * <ul>
+ *   <li>管理员也需要登出（原型每个管理页右上角都有「退出」按钮）；</li>
+ *   <li>账号被盗 / 离职 / 权限回收时需要能立刻踢下线，而不是干等 14 天过期；</li>
+ *   <li>两份实现逻辑对称，好维护也好讲——差异只在「用哪张表校验密码」。</li>
+ * </ul>
  *
  * <p><b>关键坑</b>：
  * <ul>
  *   <li><b>和玩家登录共用 JwtUtil</b>：JWT 结构一样，靠 claims 里的 role 区分身份；
  *       所以 {@code AdminJwtInterceptor} 必须校验 role，否则玩家 token 也能进管理端。</li>
- *   <li><b>管理员没有 user_tokens:{id} Set</b>：没有改密/登出功能，不需要批量吊销，
- *       只存 token→token 即可（比玩家侧简单）。</li>
- *   <li><b>status=0 显式拦截</b>：数据库存了禁用账号也能被查出来，必须在 Service 层挡住。</li>
+ *   <li><b>Set 的 TTL 只在首次创建时设</b>：若无条件 expire，只要管理员 14 天内登录过一次，
+ *       Set 就永不过期，里面的过期 token 会一直堆积。</li>
+ *   <li><b>status=0 显式拦截</b>：数据库里存了禁用账号也能被查出来，必须在 Service 层挡住。</li>
  * </ul>
  */
+@Slf4j
 @Service
 public class AdminServiceImpl extends ServiceImpl<AdminMapper, Admin> implements AdminService {
 
-    /** BCrypt 单向哈希：注册/改密时加密，登录时用 matches(明文, 哈希) 比对 */
+    /** 管理员 token 集合的 Redis key 前缀：admin_tokens:{adminId} */
+    private static final String ADMIN_TOKENS_PREFIX = "admin_tokens:";
+
+    /** BCrypt 单向哈希：登录时用 matches(明文, 哈希) 比对 */
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     /** JWT 工具：用 claims 签发自包含 token（{id, username, role}） */
     @Autowired
     private JwtUtil jwtUtil;
 
-    /** Redis 操作：登录态 token→token 明文，供拦截器判断是否被吊销 */
+    /** Redis 操作：token→token（判吊销）+ admin_tokens:{id} Set（批量吊销） */
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
 
@@ -51,10 +64,10 @@ public class AdminServiceImpl extends ServiceImpl<AdminMapper, Admin> implements
      * <p><b>参数来源</b>：Controller 转发来的 username / password，均来自请求参数。
      *
      * <p><b>关键行为</b>：claims 放 id/username/role 三个非 null 值，用 HashMap 而非 Map.of
-     * （Map.of 遇 null 直接 NPE，是老代码踩过的坑）；token 以 key=value 明文存 14 天。
+     * （Map.of 遇 null 直接 NPE）；token 以 key=value 明文存 14 天，并登记进 Set。
      *
-     * <p><b>异常/边界</b>：账号不存在 / 已禁用 / 密码错误统一抛 {@code BusinessException("用户名或密码错误")}，
-     * 不区分原因，避免枚举账号。
+     * <p><b>异常/边界</b>：账号不存在 / 已禁用 / 密码错误统一抛
+     * {@code BusinessException("用户名或密码错误")}，不区分原因，避免枚举账号。
      *
      * @param username 管理员账号
      * @param password 明文密码
@@ -80,8 +93,78 @@ public class AdminServiceImpl extends ServiceImpl<AdminMapper, Admin> implements
         claims.put("role", "ADMIN");
 
         String token = jwtUtil.genToken(claims);
-        // 管理员没有改密/登出功能，只存 token→token 供拦截器判断是否被吊销
+        // ① token→token：拦截器只判 key 是否存在，用来回答"token 是否被吊销"
         stringRedisTemplate.opsForValue().set(token, token, 14, TimeUnit.DAYS);
+
+        // ② admin_tokens:{id} Set：登记该管理员所有 token，供登出精确清理 / 批量踢下线
+        String tokensKey = ADMIN_TOKENS_PREFIX + admin.getId();
+        stringRedisTemplate.opsForSet().add(tokensKey, token);
+        // 只在 Set 还没有过期时间时设置（TTL=-1 表示永不过期），避免每次登录续命
+        Long ttl = stringRedisTemplate.getExpire(tokensKey, TimeUnit.SECONDS);
+        if (ttl == null || ttl < 0) {
+            stringRedisTemplate.expire(tokensKey, 14, TimeUnit.DAYS);
+        }
+
+        log.info("管理员登录成功 - username:{}", admin.getUsername());
         return token;
+    }
+
+    /**
+     * 管理员登出：吊销当前 token，并从 admin_tokens:{id} 移除该成员。
+     *
+     * <p><b>参数来源</b>：token 由 Controller 从 Authorization 头取。
+     *
+     * <p><b>关键行为</b>：先删 {@code token→token}（即使后续解析失败也已失效），
+     * 再解析出 adminId 做 {@code SREM}——用 SREM 而非整删 Set，避免把该管理员
+     * 在别的设备上的 token 一起踢掉。
+     *
+     * <p><b>异常/边界</b>：token 过期/非法时静默返回，登出必须幂等。
+     *
+     * @param token 当前请求携带的 JWT
+     */
+    @Override
+    public void logout(String token) {
+        if (token == null || token.isBlank()) {
+            return;
+        }
+        // 先删吊销记录：这一步成功，token 就已经失效了
+        stringRedisTemplate.delete(token);
+        try {
+            Map<String, Object> claims = jwtUtil.parseToken(token);
+            // Admin.id 是 BIGINT，JWT 反序列化回来是 Long/Integer，统一按 Number 处理
+            Number adminId = (Number) claims.get("id");
+            if (adminId != null) {
+                stringRedisTemplate.opsForSet().remove(ADMIN_TOKENS_PREFIX + adminId.longValue(), token);
+            }
+            log.info("管理员登出成功 - adminId:{}", adminId);
+        } catch (Exception e) {
+            // token 已过期或格式非法：token→token 已删，登出目的已达成
+            log.warn("管理员登出时解析 token 失败（已忽略）: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * 批量吊销某管理员的全部 token（全端下线）。
+     *
+     * <p><b>使用场景</b>：只在管理员手动触发全端下线时用（账号被盗、权限回收）；
+     * 日常登出走 {@link #logout(String)}，只清当前 token。
+     *
+     * <p><b>关键行为</b>：从 Set 取出全部 token → 批量删 {@code token→token} → 删 Set 本身。
+     *
+     * <p><b>异常/边界</b>：该管理员没登录过（Set 不存在）时静默返回。
+     *
+     * @param adminId 管理员主键
+     */
+    @Override
+    public void revokeAllTokens(Long adminId) {
+        String tokensKey = ADMIN_TOKENS_PREFIX + adminId;
+        Set<String> tokens = stringRedisTemplate.opsForSet().members(tokensKey);
+        if (tokens != null && !tokens.isEmpty()) {
+            // 批量删吊销记录，使这些 token 在拦截器处立即失效
+            stringRedisTemplate.delete(tokens);
+        }
+        // 再删 Set 本身，避免残留空集合
+        stringRedisTemplate.delete(tokensKey);
+        log.info("管理员全端下线 - adminId:{}, 吊销 token 数:{}", adminId, tokens == null ? 0 : tokens.size());
     }
 }

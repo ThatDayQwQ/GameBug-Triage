@@ -82,4 +82,21 @@ public interface UserService extends IService<User> {
      * @return 空 {@link Result} 或 {@code Result.error}
      */
     Result updatePwd(Map<String,String> map,String token);
+
+    /**
+     * 玩家登出：吊销当前这一个 token（删 Redis 的 token→token，并从 user_tokens:{id} 移除）。
+     *
+     * <p><b>参数来源</b>：{@code token} 由 Controller 从 {@code Authorization} 请求头取，
+     * 不接受请求体指定——否则可以伪造别人的 token 把他人踢下线。
+     *
+     * <p><b>关键行为</b>：JWT 无状态，服务端无法"让 token 失效"，只能删 Redis 里那条吊销记录；
+     * 删掉后 {@code UserJwtInterceptor} 判 key 不存在即回 401。
+     * 同时从 {@code user_tokens:{id}} Set 里 {@code SREM} 该成员，避免 Set 里堆过期 token。
+     *
+     * <p><b>异常/边界</b>：token 已过期/已登出/格式非法时不抛异常，静默返回——
+     * 登出应当幂等，重复调用不应报错。
+     *
+     * @param token 当前请求携带的 JWT（来自 Authorization 头）
+     */
+    void logout(String token);
 }
