@@ -14,13 +14,13 @@ import org.apache.ibatis.annotations.Mapper;
  *
  * <p>调用点集中在 {@code DocumentServiceImpl}：{@code baseMapper.insert(document)} 落一条
  * {@code status=0} 记录（靠自增主键回填拿到 {@code document.getId()}），
- * 随后 {@code baseMapper.updateById(document)} 回写 {@code chunkCount} 与 {@code status}，
- * {@code baseMapper.selectList(null)} 列出全部文档。
+ * 随后 {@code baseMapper.updateById(document)} 回写 {@code chunkCount} 与 {@code status}；
+ * 列表查询走 {@code lambdaQuery().eq(status != null, ...)}，可选按 status 过滤
+ * （对应原型 documents.html 的「全部/成功/处理中/失败」）。
  *
  * <p>与 {@code LambdaQueryWrapper} 配合时可得到类型安全的条件构造器：方法引用
- * （如 {@code Document::getCollectionName}）在编译期校验字段名，拼错直接编译不过，
- * 而不是等 SQL 运行时才报错。注意 {@code selectList(null)} 不按用户过滤——文档列表对登录用户
- * 可见全部文档，是横向越权面的一部分。
+ * （如 {@code Document::getStatus}）在编译期校验字段名，拼错直接编译不过，
+ * 而不是等 SQL 运行时才报错。注意文档列表不按用户过滤——对登录的管理员可见全部文档。
  */
 @Mapper
 public interface DocumentMapper extends BaseMapper<Document> {

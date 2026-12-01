@@ -1,5 +1,6 @@
 package com.gamebugtriage.Service.impl.admin;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -65,13 +66,16 @@ public class TicketServiceImpl extends ServiceImpl<BugTicketMapper, BugTicket> i
      *
      * <p><b>关键行为</b>：
      * <ol>
-     *   <li>三个筛选条件按「有值才加」动态拼；keyword 用 OR 匹配三列；</li>
-     *   <li>排序：优先级 HIGH→NORMAL→LOW 用 CASE WHEN 映射成数字后升序，
-     *       同优先级按 create_time 倒序；</li>
-     *   <li>分页由 MyBatis-Plus 插件下推 LIMIT。</li>
+     *   <li>分页参数做防御性兜底（page<1 → 1，size<1 → 10）；</li>
+     *   <li>六个筛选条件 + CASE WHEN 排序全部写在 {@code BugTicketMapper.xml} 的原生 SQL 里，
+     *       Service 只负责传参；分页 LIMIT 由 MyBatis-Plus 插件自动追加。</li>
      * </ol>
      *
-     * <p><b>异常/边界</b>：page/size 为 null 时用默认值 1/10；size 上限由插件 maxLimit=500 兜底。
+     * <p><b>为什么不在这里用 lambdaQuery()</b>：三个「列 vs 列」筛选写不出来，
+     * 只能靠 {@code .apply("...")} 拼字符串；与其把 SQL 碎片散在 Java 链里，
+     * 不如整段放进 XML，一眼看全、有语法高亮，改 SQL 也不用重新编译。
+     *
+     * <p><b>异常/边界</b>：size 上限由分页插件的 maxLimit=500 兜底。
      *
      * @param query 查询条件
      * @return 分页结果
@@ -81,26 +85,12 @@ public class TicketServiceImpl extends ServiceImpl<BugTicketMapper, BugTicket> i
         int current = query.getPage() == null || query.getPage() < 1 ? 1 : query.getPage();
         int size = query.getSize() == null || query.getSize() < 1 ? 10 : query.getSize();
 
-        Page<BugTicket> page = new Page<>(current, size);
-        // 排序用 CASE WHEN 把优先级映射成数字：HIGH=0 < NORMAL=1 < LOW=2，
-        // 未设置优先级（null）排最后。标准 SQL，不依赖 MySQL 的 FIELD() 方言。
-        // 必须放在 SQL 层：若改成 Java 内存排序，分页只会排当前页而非全表，结果错误。
-        String orderSql = "CASE review_priority WHEN 'HIGH' THEN 0 WHEN 'NORMAL' THEN 1 "
-                + "WHEN 'LOW' THEN 2 ELSE 3 END ASC, create_time DESC";
+        // 第一个参数必须是 Page：分页插件靠它识别并追加 LIMIT + count 查询
+        IPage<BugTicket> result = baseMapper.selectTicketPage(new Page<>(current, size), query);
 
-        Page<BugTicket> result = lambdaQuery()
-                .eq(StringUtils.hasText(query.getStatus()), BugTicket::getStatus, query.getStatus())
-                .eq(StringUtils.hasText(query.getPriority()), BugTicket::getReviewPriority, query.getPriority())
-                // keyword 用 and(...or...) 包一层，避免 OR 打散上面的 AND 条件
-                .and(StringUtils.hasText(query.getKeyword()), w -> w
-                        .like(BugTicket::getTicketNo, query.getKeyword())
-                        .or().like(BugTicket::getTitle, query.getKeyword())
-                        .or().like(BugTicket::getContent, query.getKeyword()))
-                .last("ORDER BY " + orderSql)
-                .page(page);
-
-        log.info("工单列表查询 - status={}, priority={}, keyword={}, total={}",
-                query.getStatus(), query.getPriority(), query.getKeyword(), result.getTotal());
+        log.info("工单列表查询 - status={}, priority={}, keyword={}, mismatch={}, adopted={}, corrected={}, total={}",
+                query.getStatus(), query.getPriority(), query.getKeyword(),
+                query.getMismatch(), query.getAdopted(), query.getCorrected(), result.getTotal());
         return PageVO.of(result);
     }
 

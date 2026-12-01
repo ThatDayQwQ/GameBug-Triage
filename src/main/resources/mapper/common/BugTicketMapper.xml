@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  工单列表分页查询 —— 从 Java 的 lambdaQuery().apply() 迁到 XML 原生 SQL。
+
+  为什么用 XML：
+    - 三个「列 vs 列」筛选（player!=ai / final=ai / final!=ai）用 MyBatis-Plus
+      的 lambdaQuery() 写不出来，只能在 .apply() 里拼字符串；
+    - 字符串散落在 Service 的链式调用里，字段改名 IDE 重构不到，也不易一眼看全；
+    - 整个查询 6 个可选条件 + 一段 CASE WHEN 排序，用 XML 的 <if> 写最清晰，
+      SQL 有语法高亮、能格式化，改 SQL 不用重新编译 Java。
+
+  分页实现：
+    - 第一个参数是 Page，MyBatis-Plus 的 PaginationInnerInterceptor 会自动识别
+      并追加 LIMIT/OFFSET（参数位置不能错，否则分页失效）；
+    - count 查询由插件自动生成，无需手写。
+
+  字段语义（对应原型三个筛选按钮）：
+    - mismatch  → player_category_code != ai_category_code（原型 admin.html「待纠正」）
+    - adopted   → final_category_code = ai_category_code（原型 confirmed.html「采纳 AI」）
+    - corrected → final_category_code != ai_category_code（原型 confirmed.html「人工纠正」）
+
+  注意：XML 里 < 和 <> 是特殊字符，必须写成 &lt; 和 &lt;&gt;。
+  这里统一用 != 代替 <>（MySQL 等价），避开转义。
+-->
+<mapper namespace="com.gamebugtriage.mapper.common.BugTicketMapper">
+
+    <select id="selectTicketPage" resultType="com.gamebugtriage.pojo.entity.common.BugTicket">
+        SELECT * FROM bug_ticket
+        WHERE 1 = 1
+        <if test="query.status != null and query.status != ''">
+            AND status = #{query.status}
+        </if>
+        <if test="query.priority != null and query.priority != ''">
+            AND review_priority = #{query.priority}
+        </if>
+        <if test="query.keyword != null and query.keyword != ''">
+            AND (
+                ticket_no LIKE CONCAT('%', #{query.keyword}, '%')
+                OR title LIKE CONCAT('%', #{query.keyword}, '%')
+                OR content LIKE CONCAT('%', #{query.keyword}, '%')
+            )
+        </if>
+        <if test="query.mismatch != null and query.mismatch">
+            AND player_category_code != ai_category_code
+        </if>
+        <if test="query.adopted != null and query.adopted">
+            AND final_category_code = ai_category_code
+        </if>
+        <if test="query.corrected != null and query.corrected">
+            AND final_category_code != ai_category_code
+        </if>
+        ORDER BY
+            CASE review_priority
+                WHEN 'HIGH' THEN 0
+                WHEN 'NORMAL' THEN 1
+                WHEN 'LOW' THEN 2
+                ELSE 3
+            END ASC,
+            create_time DESC
+    </select>
+
+    <!--
+      管理台 4 个统计指标，一条 SQL 出结果（避免扫 4 次表）。
+      坑：
+        - 采纳率分母可能为 0，用 NULLIF 让除零返回 NULL，再 COALESCE 兜底 0；
+        - MTTR 用 TIMESTAMPDIFF（MySQL 方言，项目全程绑 MySQL，合理）；
+        - 三个计数用 COALESCE 兜底，空表返回 0 而不是 null。
+      聚合列别名与 AdminStatsVO 字段同名，MyBatis 自动映射。
+    -->
+    <select id="selectStats" resultType="com.gamebugtriage.pojo.vo.admin.AdminStatsVO">
+        SELECT
+            COALESCE(SUM(CASE WHEN status = #{pendingStatus} THEN 1 ELSE 0 END), 0) AS pendingCount,
+            COALESCE(SUM(CASE WHEN create_time &gt;= #{todayStart} THEN 1 ELSE 0 END), 0) AS todayCount,
+            ROUND(
+                COALESCE(
+                    SUM(CASE WHEN status = #{confirmedStatus}
+                              AND final_category_code = ai_category_code THEN 1 ELSE 0 END) * 100.0
+                    / NULLIF(SUM(CASE WHEN status = #{confirmedStatus} THEN 1 ELSE 0 END), 0),
+                    0), 1) AS adoptRate,
+            ROUND(AVG(CASE WHEN status = #{confirmedStatus}
+                           THEN TIMESTAMPDIFF(SECOND, create_time, confirmed_at) END), 0) AS avgConfirmSeconds
+        FROM bug_ticket
+    </select>
+
+</mapper>

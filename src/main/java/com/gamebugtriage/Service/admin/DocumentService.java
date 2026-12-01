@@ -40,13 +40,18 @@ public interface DocumentService {
     Document create(MultipartFile file);
 
     /**
-     * 列出全部文档记录。
+     * 列出文档记录，可按 status 筛选。
      *
-     * <p><b>关键行为</b>：实现为 {@code baseMapper.selectList(null)}，无 WHERE 条件、无分页。
+     * <p><b>参数来源</b>：{@code status} 来自 {@code GET /document/list} 的可选 query 参数。
      *
-     * @return 文档列表（全表）
+     * <p><b>关键行为</b>：{@code status} 为 null 时不过滤（全表），否则按 status 精确匹配。
+     * 对应原型 documents.html 的「全部 / 成功 / 处理中 / 失败」筛选按钮
+     * （0=处理中、1=成功、2=失败）。
+     *
+     * @param status 文档状态：0/1/2；null 表示全部
+     * @return 文档列表
      */
-    List<Document> list();
+    List<Document> list(Integer status);
 
     /**
      * 按主键查询文档详情，供管理端详情弹窗展示与「下载文档」使用。

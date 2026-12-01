@@ -1,6 +1,5 @@
 package com.gamebugtriage.Service.impl.user;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -93,11 +92,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Override
     public User findByUsername(String username) {
         log.info("查询用户 - username:{}", username);
-        // 类型安全的条件构造器：eq 拼 WHERE username=?，select 限定返回列
-        LambdaQueryWrapper<User> wrapper = Wrappers.lambdaQuery();
-        wrapper.select(User::getId, User::getUsername, User::getPassword, User::getUserPic, User::getNickname)
-                .eq(User::getUsername, username);
-        User user = userMapper.selectOne(wrapper);
+        // 链式写法与项目其它查询保持一致：select 限定返回列，eq 拼 WHERE username=?
+        User user = lambdaQuery()
+                .select(User::getId, User::getUsername, User::getPassword, User::getUserPic, User::getNickname)
+                .eq(User::getUsername, username)
+                .one();
         log.info("查询用户成功 - username:{},found:{}", username, user != null);
         return user;
     }

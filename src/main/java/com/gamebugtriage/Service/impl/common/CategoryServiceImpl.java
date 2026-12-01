@@ -6,6 +6,7 @@ import com.gamebugtriage.mapper.common.BugCategoryMapper;
 import com.gamebugtriage.pojo.entity.common.BugCategory;
 import com.gamebugtriage.utils.BusinessException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -112,7 +113,9 @@ public class CategoryServiceImpl extends ServiceImpl<BugCategoryMapper, BugCateg
      *   <li>最后 bumpVersion。</li>
      * </ol>
      *
-     * <p><b>异常/边界</b>：code 已启用 / 必填为空 → {@code BusinessException}。
+     * <p><b>异常/边界</b>：code 已启用 / 必填为空 → {@code BusinessException}；
+     * 并发创建同 code 时数据库唯一索引会抛 {@code DuplicateKeyException}，
+     * 这里捕获后重新查询并按「已存在」规则处理，不把原始 SQL 异常抛给前端。
      *
      * @param category 前端提交的分类字段
      * @return 落库后的分类（恢复场景返回原记录，id 不变）
@@ -128,24 +131,52 @@ public class CategoryServiceImpl extends ServiceImpl<BugCategoryMapper, BugCateg
                 .eq(BugCategory::getCode, code)
                 .one();
         if (existing != null) {
-            if (Integer.valueOf(1).equals(existing.getActive())) {
-                throw new BusinessException("分类编码已存在");
-            }
-            // code 已存在但已停用：恢复原记录，避免重复 INSERT 触发唯一键冲突
-            copyEditableFields(existing, category);
-            existing.setActive(1);
-            baseMapper.updateById(existing);
-            bumpVersion();
-            return existing;
+            return restoreOrReject(existing, category);
         }
 
         category.setActive(1);
         if (category.getSortOrder() == null) {
             category.setSortOrder(0);
         }
-        baseMapper.insert(category);
+        try {
+            baseMapper.insert(category);
+        } catch (DuplicateKeyException e) {
+            // 并发窗口：两个请求同时走到这里，都查到 code 不存在，其中一个先 INSERT 成功。
+            // 后到的那个会撞唯一索引——重新查一次，按「已存在」规则处理：
+            // 已启用则提示重复，已停用则恢复；不能把 DuplicateKeyException 原样抛给前端。
+            BugCategory concurrent = lambdaQuery()
+                    .eq(BugCategory::getCode, code)
+                    .one();
+            if (concurrent != null) {
+                return restoreOrReject(concurrent, category);
+            }
+            // 理论上不该到这里（除非刚插入又被删），给出可重试的提示
+            throw new BusinessException("分类创建失败，请重试");
+        }
         bumpVersion();
         return category;
+    }
+
+    /**
+     * 处理「同 code 已存在」：已启用 → 拒绝；已停用 → 恢复原记录。
+     *
+     * <p>抽成独立方法是因为正常查重路径与并发 DuplicateKey 路径都要用同一套规则，
+     * 避免两处逻辑写歪。
+     *
+     * @param existing 数据库中已存在的分类
+     * @param incoming 本次请求提交的分类字段
+     * @return 恢复后的分类（id 不变）
+     */
+    private BugCategory restoreOrReject(BugCategory existing, BugCategory incoming) {
+        if (Integer.valueOf(1).equals(existing.getActive())) {
+            throw new BusinessException("分类编码已存在");
+        }
+        // code 已存在但已停用：恢复原记录，避免重复 INSERT 触发唯一键冲突
+        copyEditableFields(existing, incoming);
+        existing.setActive(1);
+        baseMapper.updateById(existing);
+        bumpVersion();
+        return existing;
     }
 
     /**

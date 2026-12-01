@@ -134,17 +134,21 @@ public class DocumentServiceImpl extends ServiceImpl<DocumentMapper, Document> i
     }
 
     /**
-     * 列出文档记录。
+     * 列出文档记录，可按 status 筛选。
      *
-     * <p><b>关键行为</b>：{@code selectList(null)} 无 WHERE 条件，返回全表；不按当前用户或
-     * collectionName 过滤。
+     * <p><b>关键行为</b>：{@code lambdaQuery().eq(status != null, ...)} 动态条件——
+     * status 为 null 时不加 WHERE（全表），否则精确匹配。
+     * 对应原型 documents.html 的「全部 / 成功 / 处理中 / 失败」筛选。
      *
-     * @return 文档列表（全表）
+     * @param status 文档状态 0/1/2；null 表示全部
+     * @return 文档列表
      */
     @Override
-    public List<Document> list() {
-        // null 条件 = 不过滤，全表返回
-        return baseMapper.selectList(null);
+    public List<Document> list(Integer status) {
+        return lambdaQuery()
+                .eq(status != null, Document::getStatus, status)
+                .orderByDesc(Document::getCreateTime)
+                .list();
     }
 
     /**

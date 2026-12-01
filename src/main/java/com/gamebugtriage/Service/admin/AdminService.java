@@ -1,5 +1,7 @@
 package com.gamebugtriage.Service.admin;
 
+import com.gamebugtriage.pojo.vo.admin.AdminStatsVO;
+
 /**
  * 管理员账号服务契约。
  *
@@ -60,4 +62,19 @@ public interface AdminService {
      * @param adminId 管理员主键
      */
     void revokeAllTokens(Long adminId);
+
+    /**
+     * 管理台首页四个统计指标（待审量 / 今日提交 / 采纳率 / 平均确认耗时）。
+     *
+     * <p><b>参数来源</b>：无入参。今日 0 点由实现按 Asia/Shanghai 时区算出。
+     *
+     * <p><b>关键行为</b>：纯只读查询，一条聚合 SQL 出结果，不写库、不缓存。
+     * 演示级数据量小，每次打开管理台直接查库即可；若以后数据量大，
+     * 可在此方法上加 Redis 缓存（当前不做）。
+     *
+     * <p><b>异常/边界</b>：空表时计数返回 0、采纳率返回 0、MTTR 返回 null，不抛异常。
+     *
+     * @return 统计卡 VO
+     */
+    AdminStatsVO stats();
 }

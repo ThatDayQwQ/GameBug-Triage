@@ -2,7 +2,9 @@ package com.gamebugtriage.Controller.admin;
 
 import com.gamebugtriage.Service.admin.AdminService;
 import com.gamebugtriage.pojo.Result;
+import com.gamebugtriage.pojo.vo.admin.AdminStatsVO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -69,5 +71,23 @@ public class AdminController {
     public Result<Void> logout(@RequestHeader("Authorization") String token) {
         adminService.logout(token);
         return Result.success();
+    }
+
+    /**
+     * 管理台首页统计卡：待审量 / 今日提交 / 建议采纳率 / 平均确认耗时。
+     *
+     * <p><b>参数来源</b>：无入参；今日 0 点由 Service 按 Asia/Shanghai 算出。
+     *
+     * <p><b>关键行为</b>：纯只读查询，一条聚合 SQL 出结果。当前不走缓存——
+     * 演示数据量小，每次查库即可；数据量大时可在 Service 层加 Redis 缓存。
+     *
+     * <p><b>异常/边界</b>：空表返回全 0（MTTR 为 null），不抛异常。
+     * 由 {@code AdminJwtInterceptor} 拦截，只放行 role=ADMIN。
+     *
+     * @return 包装在 {@link Result} 中的 {@link com.gamebugtriage.pojo.vo.admin.AdminStatsVO}
+     */
+    @GetMapping("/stats")
+    public Result<AdminStatsVO> stats() {
+        return Result.success(adminService.stats());
     }
 }

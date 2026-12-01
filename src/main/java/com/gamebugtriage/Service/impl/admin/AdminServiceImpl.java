@@ -3,7 +3,9 @@ package com.gamebugtriage.Service.impl.admin;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gamebugtriage.Service.admin.AdminService;
 import com.gamebugtriage.mapper.admin.AdminMapper;
+import com.gamebugtriage.mapper.common.BugTicketMapper;
 import com.gamebugtriage.pojo.entity.admin.Admin;
+import com.gamebugtriage.pojo.vo.admin.AdminStatsVO;
 import com.gamebugtriage.utils.BusinessException;
 import com.gamebugtriage.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +14,10 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -57,6 +63,17 @@ public class AdminServiceImpl extends ServiceImpl<AdminMapper, Admin> implements
     /** Redis 操作：token→token（判吊销）+ admin_tokens:{id} Set（批量吊销） */
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
+
+    /** 工单表 Mapper：管理台统计用它的原生聚合 SQL */
+    @Autowired
+    private BugTicketMapper bugTicketMapper;
+
+    /** 统计口径常量：与 bug_ticket.status 保持一致 */
+    private static final String STATUS_PENDING_REVIEW = "PENDING_REVIEW";
+    private static final String STATUS_CONFIRMED = "CONFIRMED";
+
+    /** 统计时区：与 application.yml 的 serverTimezone=Asia/Shanghai 一致 */
+    private static final ZoneId ZONE_SHANGHAI = ZoneId.of("Asia/Shanghai");
 
     /**
      * 管理员登录：查库 + BCrypt 校验 + 签发 JWT + 写 Redis。
@@ -166,5 +183,37 @@ public class AdminServiceImpl extends ServiceImpl<AdminMapper, Admin> implements
         // 再删 Set 本身，避免残留空集合
         stringRedisTemplate.delete(tokensKey);
         log.info("管理员全端下线 - adminId:{}, 吊销 token 数:{}", adminId, tokens == null ? 0 : tokens.size());
+    }
+
+    /**
+     * 管理台首页四个统计指标。
+     *
+     * <p><b>关键行为</b>：按 Asia/Shanghai 算出今日 0 点，交给
+     * {@link BugTicketMapper#selectStats} 一条 SQL 聚合出四个指标。
+     *
+     * <p><b>为什么用 Asia/Shanghai</b>：{@code application.yml} 的 JDBC URL 带
+     * {@code serverTimezone=Asia/Shanghai}，若这里用系统默认时区，部署机在 UTC 时
+     * 「今日」会差 8 小时。
+     *
+     * <p><b>异常/边界</b>：空表时 SQL 已用 COALESCE 兜底计数为 0、采纳率为 0；
+     * MTTR 无样本时为 null，前端按「暂无数据」展示。
+     *
+     * @return 统计卡 VO
+     */
+    @Override
+    public AdminStatsVO stats() {
+        LocalDateTime todayStart = LocalDate.now(ZONE_SHANGHAI).atStartOfDay();
+        AdminStatsVO vo = bugTicketMapper.selectStats(
+                STATUS_PENDING_REVIEW, STATUS_CONFIRMED, todayStart);
+        if (vo == null) {
+            // 聚合查询理论上必返回一行（即使全为 0），这里只是防御性兜底
+            vo = new AdminStatsVO();
+            vo.setPendingCount(0L);
+            vo.setTodayCount(0L);
+            vo.setAdoptRate(0.0);
+        }
+        log.info("管理台统计 - pending={}, today={}, adoptRate={}%, mttr={}s",
+                vo.getPendingCount(), vo.getTodayCount(), vo.getAdoptRate(), vo.getAvgConfirmSeconds());
+        return vo;
     }
 }

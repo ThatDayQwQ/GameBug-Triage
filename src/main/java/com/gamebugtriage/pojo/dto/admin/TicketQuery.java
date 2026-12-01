@@ -27,6 +27,24 @@ public class TicketQuery {
     /** 关键词，模糊匹配 ticket_no / title / content；为空则不过滤 */
     private String keyword;
 
+    /**
+     * 「待纠正」筛选：只返回 AI 建议与玩家自报不一致的工单。
+     * 对应原型 admin.html 的「待纠正」按钮（playerCategory !== aiCategory）。
+     */
+    private Boolean mismatch;
+
+    /**
+     * 「采纳 AI」筛选：只返回最终分类 = AI 建议的已确认工单。
+     * 对应原型 confirmed.html 的「采纳 AI」按钮（final === ai）。
+     */
+    private Boolean adopted;
+
+    /**
+     * 「人工纠正」筛选：只返回最终分类 != AI 建议的已确认工单。
+     * 对应原型 confirmed.html 的「人工纠正」按钮（final !== ai）。
+     */
+    private Boolean corrected;
+
     /** 页码，从 1 开始，默认第 1 页 */
     private Integer page = 1;
 

@@ -56,16 +56,17 @@ public class DocumentController {
     }
 
     /**
-     * 列出文档记录。
+     * 列出文档记录，可按 status 筛选。
      *
-     * <p><b>关键行为</b>：直接走 {@link DocumentService#list}，其底层是 MyBatis-Plus 的
-     * {@code selectList(null)}——无 WHERE 条件，返回全表；演示级数据量可接受。
+     * <p><b>关键行为</b>：status 可选，对应原型 documents.html 的
+     * 「全部 / 成功 / 处理中 / 失败」筛选按钮；不传则返回全部。
      *
+     * @param status 文档状态 0=处理中 / 1=成功 / 2=失败；null 表示全部
      * @return 包装在 {@link Result} 中的文档列表
      */
     @GetMapping("/list")
-    public Result<List<Document>> list() {
-        return Result.success(documentService.list());
+    public Result<List<Document>> list(@RequestParam(required = false) Integer status) {
+        return Result.success(documentService.list(status));
     }
 
     /**

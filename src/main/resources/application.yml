@@ -42,6 +42,10 @@ aliyun:
 agent:
   base-url: http://127.0.0.1:8000/
 
+# MyBatis-Plus：扫描 mapper XML（复杂查询 SQL 写在 XML 里，不硬套 lambdaQuery）
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+
 jwt:
   secret: ${JWT_KEY}
 
