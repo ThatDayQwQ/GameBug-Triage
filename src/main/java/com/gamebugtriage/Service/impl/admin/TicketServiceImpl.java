@@ -110,7 +110,8 @@ public class TicketServiceImpl extends ServiceImpl<BugTicketMapper, BugTicket> i
      */
     @Override
     public TicketDetailVO detail(Long id) {
-        BugTicket ticket = baseMapper.selectById(id);
+        // 用 XML 查询带出 playerName / confirmedByName，供管理台展示；JSON 字段仍在这里解析
+        BugTicket ticket = baseMapper.selectTicketById(id);
         if (ticket == null) {
             throw new BusinessException("工单不存在");
         }

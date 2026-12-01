@@ -6,64 +6,92 @@
   <title>玩家登录 · 星轨纪元 Bug 反馈中心</title>
   <link rel="stylesheet" href="assets/prototype.css" />
 </head>
-<body>
+<body class="auth-body">
   <div class="stars"></div>
   <div class="grid-bg"></div>
-  <main class="page-layer login-page">
-    <section class="login-hero">
-      <div class="brand">
+  <span class="auth-rail auth-rail-left" aria-hidden="true">SECURE FEEDBACK CHANNEL</span>
+  <span class="auth-rail auth-rail-right" aria-hidden="true">RAG / CLASSIFY / CONFIRM</span>
+
+  <main class="page-layer auth-page">
+    <header class="auth-topbar">
+      <a class="brand" href="index.html" aria-label="返回原型总览">
         <div class="brand-mark">星</div>
         <div class="brand-text"><strong>星轨纪元</strong><span>BUG FEEDBACK TERMINAL</span></div>
+      </a>
+      <div class="auth-topbar-right">
+        <span class="auth-online"><i></i> SYSTEM ONLINE</span>
+        <a class="auth-link" href="admin-login.html">管理员入口 <span aria-hidden="true">→</span></a>
+      </div>
+    </header>
+
+    <section class="auth-stage">
+      <div class="auth-orbit" aria-hidden="true">
+        <span class="orbit-mark"></span>
+        <span class="orbit-mark"></span>
+        <span class="orbit-mark"></span>
+        <span class="orbit-mark"></span>
       </div>
 
-      <div class="hero-copy">
+      <div class="auth-intro">
         <div class="eyebrow">PLAYER SUPPORT / C-SIDE</div>
-        <h1>你的反馈，<br />值得被<em>正确</em>分类。</h1>
+        <h1>你的反馈，<br class="auth-break" />值得被<em>正确</em>分类。</h1>
         <p>不用研究复杂的 Bug 分类。把遇到的问题告诉我们，系统会结合历史工单与分类知识，帮运营更快定位问题。</p>
-        <div class="hero-meta">
+      </div>
+
+      <div class="auth-card-wrap">
+        <div class="auth-card">
+          <div class="auth-card-meta">
+            <span>AUTH NODE</span>
+            <span>01 / PLAYER</span>
+          </div>
+          <h2>进入反馈中心</h2>
+          <p class="sub">使用你的游戏通行证登录。提交后可在游戏内客服记录中查看处理进度。</p>
+
+          <form id="login-form">
+            <div class="field" id="field-user">
+              <label for="login-user">玩家账号</label>
+              <input class="input" id="login-user" value="player01" autocomplete="username" />
+              <div class="field-error">请输入玩家账号</div>
+            </div>
+            <div class="field" id="field-pass">
+              <label for="login-pass">密码</label>
+              <input class="input" id="login-pass" type="password" value="123456" autocomplete="current-password" />
+              <div class="field-error">请输入密码</div>
+            </div>
+            <div class="login-actions">
+              <button class="btn btn-primary" id="btn-login" type="submit">
+                <span>进入反馈中心</span>
+                <span class="btn-tail" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </form>
+
+          <button class="demo-account" id="demo-account" type="button">
+            <span class="demo-badge">DEMO</span>
+            <span class="demo-creds">player01 / 123456</span>
+            <span class="demo-fill">点击填入</span>
+          </button>
+
+          <div class="login-note">
+            <span style="color:var(--cyan)">◇</span>
+            <span>账号与游戏通行证同步。若忘记密码，请前往游戏内客服中心找回。</span>
+          </div>
+        </div>
+
+        <div class="auth-proof" aria-label="服务数据">
           <div><strong>24h</strong><span>平均首次响应</span></div>
           <div><strong>93%</strong><span>反馈已归档</span></div>
           <div><strong>1 次</strong><span>只需提交一次</span></div>
         </div>
       </div>
-
-      <div class="hero-foot">
-        <span>© 星轨纪元运营组</span>
-        <a href="admin-login.html">管理员入口 →</a>
-      </div>
     </section>
 
-    <section class="login-panel">
-      <div class="login-card">
-        <div class="eyebrow">PLAYER SIGN IN</div>
-        <h2>进入反馈中心</h2>
-        <p class="sub">使用你的游戏通行证登录。提交后可在游戏内客服记录中查看处理进度。</p>
-
-        <form id="login-form">
-          <div class="field" id="field-user">
-            <label>玩家账号</label>
-            <input class="input" id="login-user" value="player01" autocomplete="username" />
-            <div class="field-error">请输入玩家账号</div>
-          </div>
-          <div class="field" id="field-pass">
-            <label>密码</label>
-            <input class="input" id="login-pass" type="password" value="123456" autocomplete="current-password" />
-            <div class="field-error">请输入密码</div>
-          </div>
-          <div class="login-actions">
-            <button class="btn btn-primary" id="btn-login" type="submit">进入反馈中心</button>
-          </div>
-        </form>
-
-        <div class="demo-account" id="demo-account" style="cursor:pointer">演示账号：player01 / 123456 <span style="color:var(--cyan)">点击填入</span></div>
-
-        <div class="login-note">
-          <span style="color:var(--cyan)">◇</span>
-          <span>账号与游戏通行证同步。若忘记密码，请前往游戏内客服中心找回。</span>
-        </div>
-      </div>
-    </section>
+    <footer class="auth-footer">
+      <span>© 星轨纪元运营组</span>
+      <span class="auth-footer-code">FEEDBACK TERMINAL / V0.4</span>
+    </footer>
   </main>
+
   <script src="assets/app.js"></script>
   <script>
     const userInput = Proto.$('#login-user');

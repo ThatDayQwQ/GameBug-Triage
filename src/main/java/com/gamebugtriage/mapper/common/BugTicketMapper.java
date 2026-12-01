@@ -45,6 +45,17 @@ public interface BugTicketMapper extends BaseMapper<BugTicket> {
     IPage<BugTicket> selectTicketPage(Page<?> page, @Param("query") TicketQuery query);
 
     /**
+     * 按主键查询工单，并补玩家昵称 / 确认人昵称（SQL 见 XML）。
+     *
+     * <p>详情的 JSON 字段仍由 Service 解析；这里只负责把展示需要的两个用户名带出来，
+     * 避免管理台出现「玩家 #1 / 管理员 #1」这种不友好的占位。
+     *
+     * @param id 工单主键
+     * @return 工单实体（含 playerName / confirmedByName）
+     */
+    BugTicket selectTicketById(@Param("id") Long id);
+
+    /**
      * 统计四个管理台指标，SQL 见 BugTicketMapper.xml。
      *
      * <p><b>为什么合成一条</b>：4 个指标都基于同一张表，一条 SQL 只扫一次表；

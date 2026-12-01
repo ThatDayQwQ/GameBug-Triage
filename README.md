@@ -111,7 +111,7 @@ Agent 以模块级全局单例构建（`create_agent` 仅执行一次）；请�
 docker compose -f docker/milvus-compose.yml up -d
 ```
 
-另需：**MySQL 8**（建库 `big_event`）、**Redis 6+**。
+另需：**MySQL 8**（建库 `gamebug_triage`）、**Redis 6+**。
 
 ### 2. Python 端（Agent 服务）
 
@@ -190,10 +190,21 @@ data: {"type": "token", "content": "条件是..."}
 data: {"type": "done", "content": "完整回答文本"}
 ```
 
+### 6. 前端（Vue 3 + Element Plus）
+
+```bash
+cd frontend
+pnpm install
+pnpm dev
+```
+
+开发地址：`http://127.0.0.1:5173/`。Vite 已把 `/user`、`/admin`、`/document`、`/chat`、`/uploads` 代理到 Java `8072`，后端不需要额外配置 CORS。
+
 ## 目录结构
 
 ```
 ├── src/main/java/...              # Spring Boot 后端（用户/权限/文件上传/OSS）
+├── frontend/                      # Vue 3 + Vite + TypeScript + Element Plus
 ├── KnowledgeBase/                 # Python AI 服务
 │   ├── main.py                    # FastAPI 入口（ingest + chat）
 │   ├── chat.py                    # SSE 流式对话接口

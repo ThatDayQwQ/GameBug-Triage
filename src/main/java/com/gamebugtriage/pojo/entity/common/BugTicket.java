@@ -1,6 +1,7 @@
 package com.gamebugtriage.pojo.entity.common;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import lombok.Data;
 
@@ -96,4 +97,12 @@ public class BugTicket {
     private LocalDateTime createTime;
 
     private LocalDateTime updateTime;
+
+    /** 非表字段：列表/详情联查 user.username，仅用于管理台展示 */
+    @TableField(exist = false)
+    private String playerName;
+
+    /** 非表字段：详情联查 admin.username，仅用于已确认工单展示 */
+    @TableField(exist = false)
+    private String confirmedByName;
 }
