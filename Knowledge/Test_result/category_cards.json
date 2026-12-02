@@ -1,0 +1,218 @@
+[
+  {
+    "code": "CLIENT_CRASH",
+    "name": "闪退/崩溃",
+    "definition": "客户端进程异常退出、闪退、黑屏后回到桌面、无响应后崩溃；包含加载阶段崩溃。",
+    "keywords": "闪退,崩溃,黑屏,闪退到桌面",
+    "positiveExamples": "进副本加载到 90% 黑屏",
+    "negativeExamples": "画面卡住但几秒后恢复（属卡顿）"
+  },
+  {
+    "code": "CLIENT_LAG",
+    "name": "卡顿/掉帧",
+    "definition": "画面掉帧、操作延迟、帧率下降，但客户端未退出。",
+    "keywords": "卡顿,掉帧,不流畅,延迟",
+    "positiveExamples": "打团时帧率掉到 20",
+    "negativeExamples": "黑屏后直接回桌面（属崩溃）"
+  },
+  {
+    "code": "CLIENT_FREEZE",
+    "name": "卡死无响应",
+    "definition": "界面冻结、点击无反应，需强制关闭进程。",
+    "keywords": "卡死,无响应,点不动,冻结",
+    "positiveExamples": "打开背包后整个界面点不动",
+    "negativeExamples": "网速慢导致操作延迟（属网络）"
+  },
+  {
+    "code": "CLIENT_INSTALL",
+    "name": "安装/更新失败",
+    "definition": "客户端安装、资源更新、版本升级过程中失败。",
+    "keywords": "安装失败,更新失败,卡更新,下载失败",
+    "positiveExamples": "更新到 1.8.3 卡在 60%",
+    "negativeExamples": "登录后验证失败（属账号）"
+  },
+  {
+    "code": "NET_DISCONNECT",
+    "name": "断线重连",
+    "definition": "游戏中断开连接并反复提示重连。",
+    "keywords": "断线,重连,掉线,连接中断",
+    "positiveExamples": "副本中反复弹出重连提示",
+    "negativeExamples": "一直连不上服务器（属登录超时）"
+  },
+  {
+    "code": "NET_LATENCY",
+    "name": "高延迟/掉线",
+    "definition": "延迟极高、ping 值异常，频繁掉线。",
+    "keywords": "延迟,高 ping,卡网,掉线",
+    "positiveExamples": "延迟 500ms，技能放不出来",
+    "negativeExamples": "画面卡但网络正常（属卡顿）"
+  },
+  {
+    "code": "NET_LOGIN_TIMEOUT",
+    "name": "登录超时",
+    "definition": "登录阶段连接服务器超时。",
+    "keywords": "登录超时,连不上,服务器无响应",
+    "positiveExamples": "进游戏一直转圈后提示超时",
+    "negativeExamples": "密码验证失败（属登录失败）"
+  },
+  {
+    "code": "GAMEPLAY_SKILL",
+    "name": "技能异常",
+    "definition": "技能无法释放、冷却异常、效果错误。",
+    "keywords": "技能,放不出,CD,冷却",
+    "positiveExamples": "大招按了没有反应",
+    "negativeExamples": "伤害数值不对（属数值异常）"
+  },
+  {
+    "code": "GAMEPLAY_DAMAGE",
+    "name": "伤害数值异常",
+    "definition": "伤害、血量、属性数值计算错误。",
+    "keywords": "伤害,数值,血量,暴击",
+    "positiveExamples": "暴击伤害显示负数",
+    "negativeExamples": "技能放不出来（属技能异常）"
+  },
+  {
+    "code": "GAMEPLAY_DUNGEON",
+    "name": "副本进度/结算异常",
+    "definition": "副本进度丢失、无法结算、结算奖励错误。",
+    "keywords": "副本,结算,进度,通关",
+    "positiveExamples": "通关后结算界面卡住",
+    "negativeExamples": "任务完成没奖励（属奖励未发放）"
+  },
+  {
+    "code": "GAMEPLAY_MATCH",
+    "name": "匹配/组队异常",
+    "definition": "匹配不到人、组队邀请失败、队伍状态异常。",
+    "keywords": "匹配,组队,队伍,排位",
+    "positiveExamples": "排位一直匹配不到对手",
+    "negativeExamples": "公会消息发不出（属聊天）"
+  },
+  {
+    "code": "QUEST_STUCK",
+    "name": "任务无法完成",
+    "definition": "任务目标无法推进、卡在某一步。",
+    "keywords": "任务,无法完成,卡住,打不过",
+    "positiveExamples": "击杀 10 只怪的任务计数不涨",
+    "negativeExamples": "任务已完成但没奖励（属奖励未发放）"
+  },
+  {
+    "code": "QUEST_REWARD",
+    "name": "奖励未发放",
+    "definition": "任务/活动已完成但奖励未到账。",
+    "keywords": "奖励,未发放,没给,没收到",
+    "positiveExamples": "主线完成没弹奖励",
+    "negativeExamples": "任务根本完不成（属任务无法完成）"
+  },
+  {
+    "code": "ACTIVITY_RULE",
+    "name": "活动规则/入口异常",
+    "definition": "活动入口消失、规则显示错误、时间异常。",
+    "keywords": "活动,入口,规则,时间",
+    "positiveExamples": "活动入口找不到了",
+    "negativeExamples": "活动奖励没到账（属奖励未发放）"
+  },
+  {
+    "code": "PAY_NOT_ARRIVED",
+    "name": "充值未到账",
+    "definition": "支付成功但游戏内物品/货币未到账。",
+    "keywords": "充值,未到账,支付,没收到",
+    "positiveExamples": "充值 328 月卡没到账",
+    "negativeExamples": "被扣了两次钱（属重复扣款）"
+  },
+  {
+    "code": "PAY_DOUBLE",
+    "name": "重复扣款",
+    "definition": "同一笔订单被扣款多次。",
+    "keywords": "重复扣款,扣两次,多扣",
+    "positiveExamples": "充值一次被扣了两笔",
+    "negativeExamples": "扣一次但没到账（属充值未到账）"
+  },
+  {
+    "code": "PAY_PRODUCT",
+    "name": "商品/价格错误",
+    "definition": "商品信息、价格显示错误。",
+    "keywords": "价格,商品,标价",
+    "positiveExamples": "礼包显示 6 元实际扣 60",
+    "negativeExamples": "商品买到了但没到账（属充值未到账）"
+  },
+  {
+    "code": "ACC_LOGIN",
+    "name": "登录失败",
+    "definition": "账号密码正确但无法登录、验证失败。",
+    "keywords": "登录失败,验证失败,登不上",
+    "positiveExamples": "PC 端提示验证失败",
+    "negativeExamples": "一直转圈超时（属登录超时）"
+  },
+  {
+    "code": "ACC_BAN",
+    "name": "封禁/申诉",
+    "definition": "账号被封禁、误封申诉。",
+    "keywords": "封号,封禁,申诉,误封",
+    "positiveExamples": "没违规却被封 30 天",
+    "negativeExamples": "账号被盗（属盗号找回）"
+  },
+  {
+    "code": "ACC_LOST",
+    "name": "盗号/找回",
+    "definition": "账号被盗、找回密码、绑定变更问题。",
+    "keywords": "盗号,找回,绑定,换绑",
+    "positiveExamples": "账号被改绑手机",
+    "negativeExamples": "忘记密码无法登录（属登录失败）"
+  },
+  {
+    "code": "UI_LAYOUT",
+    "name": "界面错位/遮挡",
+    "definition": "UI 元素重叠、错位、被遮挡、按钮点不到。",
+    "keywords": "界面,遮挡,错位,按钮",
+    "positiveExamples": "角色界面按钮被挡住",
+    "negativeExamples": "画面掉帧（属卡顿）"
+  },
+  {
+    "code": "UI_MODEL",
+    "name": "模型/贴图异常",
+    "definition": "角色/场景模型错误、贴图丢失、穿模。",
+    "keywords": "模型,贴图,穿模,材质",
+    "positiveExamples": "角色武器变成方块",
+    "negativeExamples": "界面按钮错位（属界面错位）"
+  },
+  {
+    "code": "UI_ANIM",
+    "name": "特效/动画异常",
+    "definition": "特效缺失、动画错乱、表现异常。",
+    "keywords": "特效,动画,表现",
+    "positiveExamples": "技能特效变成黑块",
+    "negativeExamples": "模型贴图错误（属模型异常）"
+  },
+  {
+    "code": "SOC_CHAT",
+    "name": "聊天/语音异常",
+    "definition": "聊天消息发送失败、语音异常。",
+    "keywords": "聊天,消息,语音,频道",
+    "positiveExamples": "公会频道发不出消息",
+    "negativeExamples": "好友列表加载不出（属好友异常）"
+  },
+  {
+    "code": "SOC_FRIEND",
+    "name": "好友/公会异常",
+    "definition": "好友列表、申请、公会功能异常。",
+    "keywords": "好友,公会,申请,列表",
+    "positiveExamples": "好友申请收不到",
+    "negativeExamples": "聊天消息发不出（属聊天异常）"
+  },
+  {
+    "code": "SOC_MAIL",
+    "name": "邮件/附件异常",
+    "definition": "邮件无法打开、附件无法领取。",
+    "keywords": "邮件,附件,领取",
+    "positiveExamples": "邮件附件点了没反应",
+    "negativeExamples": "奖励没到账（属奖励未发放）"
+  },
+  {
+    "code": "OTHER",
+    "name": "其他/无法归类",
+    "definition": "不属于以上任何分类，或描述信息不足以判断。",
+    "keywords": "其他,无法归类,不知道",
+    "positiveExamples": "描述太模糊无法判断",
+    "negativeExamples": "能明确归入某个领域"
+  }
+]

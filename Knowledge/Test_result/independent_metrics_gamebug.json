@@ -1,0 +1,1123 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "source": "independent",
+  "note": "样本不在案例库内，按 category_code 判定；检索命中用内容回查避免 RRF 元数据丢失",
+  "retrieval": {
+    "hit_rate": 0.68,
+    "mrr": 0.5408,
+    "hits": 68,
+    "n": 100
+  },
+  "generation": {
+    "accuracy": 0.83,
+    "correct": 83,
+    "hallucination_rate": 0.0,
+    "hallucinated": 0,
+    "errors": 2,
+    "n": 100
+  },
+  "retrieval_detail": [
+    {
+      "answer": "CLIENT_CRASH",
+      "rank": 2
+    },
+    {
+      "answer": "CLIENT_CRASH",
+      "rank": null
+    },
+    {
+      "answer": "CLIENT_CRASH",
+      "rank": 1
+    },
+    {
+      "answer": "CLIENT_CRASH",
+      "rank": null
+    },
+    {
+      "answer": "CLIENT_LAG",
+      "rank": 1
+    },
+    {
+      "answer": "CLIENT_LAG",
+      "rank": 1
+    },
+    {
+      "answer": "CLIENT_LAG",
+      "rank": 3
+    },
+    {
+      "answer": "CLIENT_LAG",
+      "rank": 2
+    },
+    {
+      "answer": "CLIENT_FREEZE",
+      "rank": 1
+    },
+    {
+      "answer": "CLIENT_FREEZE",
+      "rank": null
+    },
+    {
+      "answer": "CLIENT_FREEZE",
+      "rank": 1
+    },
+    {
+      "answer": "CLIENT_FREEZE",
+      "rank": null
+    },
+    {
+      "answer": "CLIENT_INSTALL",
+      "rank": 1
+    },
+    {
+      "answer": "CLIENT_INSTALL",
+      "rank": 1
+    },
+    {
+      "answer": "CLIENT_INSTALL",
+      "rank": 3
+    },
+    {
+      "answer": "CLIENT_INSTALL",
+      "rank": 2
+    },
+    {
+      "answer": "NET_DISCONNECT",
+      "rank": 1
+    },
+    {
+      "answer": "NET_DISCONNECT",
+      "rank": 1
+    },
+    {
+      "answer": "NET_DISCONNECT",
+      "rank": 1
+    },
+    {
+      "answer": "NET_DISCONNECT",
+      "rank": 1
+    },
+    {
+      "answer": "NET_LATENCY",
+      "rank": 1
+    },
+    {
+      "answer": "NET_LATENCY",
+      "rank": null
+    },
+    {
+      "answer": "NET_LATENCY",
+      "rank": 3
+    },
+    {
+      "answer": "NET_LATENCY",
+      "rank": 3
+    },
+    {
+      "answer": "NET_LOGIN_TIMEOUT",
+      "rank": 1
+    },
+    {
+      "answer": "NET_LOGIN_TIMEOUT",
+      "rank": null
+    },
+    {
+      "answer": "NET_LOGIN_TIMEOUT",
+      "rank": 1
+    },
+    {
+      "answer": "NET_LOGIN_TIMEOUT",
+      "rank": 3
+    },
+    {
+      "answer": "GAMEPLAY_SKILL",
+      "rank": 2
+    },
+    {
+      "answer": "GAMEPLAY_SKILL",
+      "rank": 1
+    },
+    {
+      "answer": "GAMEPLAY_SKILL",
+      "rank": null
+    },
+    {
+      "answer": "GAMEPLAY_SKILL",
+      "rank": 2
+    },
+    {
+      "answer": "GAMEPLAY_DAMAGE",
+      "rank": 1
+    },
+    {
+      "answer": "GAMEPLAY_DAMAGE",
+      "rank": 1
+    },
+    {
+      "answer": "GAMEPLAY_DAMAGE",
+      "rank": 1
+    },
+    {
+      "answer": "GAMEPLAY_DAMAGE",
+      "rank": 1
+    },
+    {
+      "answer": "GAMEPLAY_DUNGEON",
+      "rank": 1
+    },
+    {
+      "answer": "GAMEPLAY_DUNGEON",
+      "rank": 1
+    },
+    {
+      "answer": "GAMEPLAY_DUNGEON",
+      "rank": 4
+    },
+    {
+      "answer": "GAMEPLAY_DUNGEON",
+      "rank": 1
+    },
+    {
+      "answer": "GAMEPLAY_MATCH",
+      "rank": 2
+    },
+    {
+      "answer": "GAMEPLAY_MATCH",
+      "rank": 1
+    },
+    {
+      "answer": "GAMEPLAY_MATCH",
+      "rank": null
+    },
+    {
+      "answer": "GAMEPLAY_MATCH",
+      "rank": 3
+    },
+    {
+      "answer": "QUEST_STUCK",
+      "rank": 4
+    },
+    {
+      "answer": "QUEST_STUCK",
+      "rank": null
+    },
+    {
+      "answer": "QUEST_STUCK",
+      "rank": null
+    },
+    {
+      "answer": "QUEST_STUCK",
+      "rank": 4
+    },
+    {
+      "answer": "QUEST_REWARD",
+      "rank": 2
+    },
+    {
+      "answer": "QUEST_REWARD",
+      "rank": 1
+    },
+    {
+      "answer": "QUEST_REWARD",
+      "rank": 1
+    },
+    {
+      "answer": "QUEST_REWARD",
+      "rank": 1
+    },
+    {
+      "answer": "ACTIVITY_RULE",
+      "rank": 1
+    },
+    {
+      "answer": "ACTIVITY_RULE",
+      "rank": 2
+    },
+    {
+      "answer": "ACTIVITY_RULE",
+      "rank": 1
+    },
+    {
+      "answer": "ACTIVITY_RULE",
+      "rank": 2
+    },
+    {
+      "answer": "PAY_NOT_ARRIVED",
+      "rank": 2
+    },
+    {
+      "answer": "PAY_NOT_ARRIVED",
+      "rank": 1
+    },
+    {
+      "answer": "PAY_NOT_ARRIVED",
+      "rank": null
+    },
+    {
+      "answer": "PAY_NOT_ARRIVED",
+      "rank": 2
+    },
+    {
+      "answer": "PAY_DOUBLE",
+      "rank": 1
+    },
+    {
+      "answer": "PAY_DOUBLE",
+      "rank": 1
+    },
+    {
+      "answer": "PAY_DOUBLE",
+      "rank": 1
+    },
+    {
+      "answer": "PAY_DOUBLE",
+      "rank": 1
+    },
+    {
+      "answer": "PAY_PRODUCT",
+      "rank": null
+    },
+    {
+      "answer": "PAY_PRODUCT",
+      "rank": null
+    },
+    {
+      "answer": "PAY_PRODUCT",
+      "rank": null
+    },
+    {
+      "answer": "PAY_PRODUCT",
+      "rank": null
+    },
+    {
+      "answer": "ACC_LOGIN",
+      "rank": 1
+    },
+    {
+      "answer": "ACC_LOGIN",
+      "rank": 2
+    },
+    {
+      "answer": "ACC_LOGIN",
+      "rank": 1
+    },
+    {
+      "answer": "ACC_LOGIN",
+      "rank": 1
+    },
+    {
+      "answer": "ACC_BAN",
+      "rank": 1
+    },
+    {
+      "answer": "ACC_BAN",
+      "rank": 1
+    },
+    {
+      "answer": "ACC_BAN",
+      "rank": 1
+    },
+    {
+      "answer": "ACC_BAN",
+      "rank": 2
+    },
+    {
+      "answer": "ACC_LOST",
+      "rank": null
+    },
+    {
+      "answer": "ACC_LOST",
+      "rank": null
+    },
+    {
+      "answer": "ACC_LOST",
+      "rank": null
+    },
+    {
+      "answer": "ACC_LOST",
+      "rank": null
+    },
+    {
+      "answer": "UI_LAYOUT",
+      "rank": 1
+    },
+    {
+      "answer": "UI_LAYOUT",
+      "rank": 1
+    },
+    {
+      "answer": "UI_LAYOUT",
+      "rank": 1
+    },
+    {
+      "answer": "UI_LAYOUT",
+      "rank": 2
+    },
+    {
+      "answer": "UI_MODEL",
+      "rank": null
+    },
+    {
+      "answer": "UI_MODEL",
+      "rank": null
+    },
+    {
+      "answer": "UI_MODEL",
+      "rank": null
+    },
+    {
+      "answer": "UI_MODEL",
+      "rank": null
+    },
+    {
+      "answer": "UI_ANIM",
+      "rank": null
+    },
+    {
+      "answer": "UI_ANIM",
+      "rank": null
+    },
+    {
+      "answer": "UI_ANIM",
+      "rank": null
+    },
+    {
+      "answer": "UI_ANIM",
+      "rank": null
+    },
+    {
+      "answer": "SOC_CHAT",
+      "rank": 1
+    },
+    {
+      "answer": "SOC_CHAT",
+      "rank": null
+    },
+    {
+      "answer": "SOC_CHAT",
+      "rank": 3
+    },
+    {
+      "answer": "SOC_CHAT",
+      "rank": 1
+    },
+    {
+      "answer": "SOC_FRIEND",
+      "rank": null
+    },
+    {
+      "answer": "SOC_FRIEND",
+      "rank": null
+    },
+    {
+      "answer": "SOC_FRIEND",
+      "rank": null
+    },
+    {
+      "answer": "SOC_FRIEND",
+      "rank": null
+    }
+  ],
+  "generation_detail": [
+    {
+      "answer": "CLIENT_CRASH",
+      "pred": "CLIENT_CRASH",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6523
+    },
+    {
+      "answer": "CLIENT_CRASH",
+      "pred": "CLIENT_CRASH",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6185
+    },
+    {
+      "answer": "CLIENT_CRASH",
+      "pred": "CLIENT_CRASH",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.7077
+    },
+    {
+      "answer": "CLIENT_CRASH",
+      "pred": "CLIENT_CRASH",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6189
+    },
+    {
+      "answer": "CLIENT_LAG",
+      "pred": "CLIENT_LAG",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.7518
+    },
+    {
+      "answer": "CLIENT_LAG",
+      "pred": "CLIENT_LAG",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.7783
+    },
+    {
+      "answer": "CLIENT_LAG",
+      "pred": "CLIENT_LAG",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5792
+    },
+    {
+      "answer": "CLIENT_LAG",
+      "pred": "CLIENT_LAG",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6005
+    },
+    {
+      "answer": "CLIENT_FREEZE",
+      "pred": "CLIENT_CRASH",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.5767
+    },
+    {
+      "answer": "CLIENT_FREEZE",
+      "pred": "CLIENT_FREEZE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.7789
+    },
+    {
+      "answer": "CLIENT_FREEZE",
+      "pred": "CLIENT_FREEZE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8159
+    },
+    {
+      "answer": "CLIENT_FREEZE",
+      "pred": "CLIENT_FREEZE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6962
+    },
+    {
+      "answer": "CLIENT_INSTALL",
+      "pred": "CLIENT_INSTALL",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5766
+    },
+    {
+      "answer": "CLIENT_INSTALL",
+      "pred": "CLIENT_INSTALL",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8346
+    },
+    {
+      "answer": "CLIENT_INSTALL",
+      "pred": "CLIENT_CRASH",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.6074
+    },
+    {
+      "answer": "CLIENT_INSTALL",
+      "pred": "CLIENT_INSTALL",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.574
+    },
+    {
+      "answer": "NET_DISCONNECT",
+      "pred": "NET_DISCONNECT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8435
+    },
+    {
+      "answer": "NET_DISCONNECT",
+      "pred": "NET_DISCONNECT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.854
+    },
+    {
+      "answer": "NET_DISCONNECT",
+      "pred": "NET_DISCONNECT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8537
+    },
+    {
+      "answer": "NET_DISCONNECT",
+      "pred": "NET_DISCONNECT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.779
+    },
+    {
+      "answer": "NET_LATENCY",
+      "pred": "NET_LATENCY",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8468
+    },
+    {
+      "answer": "NET_LATENCY",
+      "pred": "NET_DISCONNECT",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.6153
+    },
+    {
+      "answer": "NET_LATENCY",
+      "pred": "NET_DISCONNECT",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.7601
+    },
+    {
+      "answer": "NET_LATENCY",
+      "pred": null,
+      "ok": false,
+      "hallucinated": false,
+      "confidence": null
+    },
+    {
+      "answer": "NET_LOGIN_TIMEOUT",
+      "pred": "NET_LOGIN_TIMEOUT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5808
+    },
+    {
+      "answer": "NET_LOGIN_TIMEOUT",
+      "pred": "NET_LOGIN_TIMEOUT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5785
+    },
+    {
+      "answer": "NET_LOGIN_TIMEOUT",
+      "pred": "CLIENT_FREEZE",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.649
+    },
+    {
+      "answer": "NET_LOGIN_TIMEOUT",
+      "pred": "ACC_LOGIN",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.5833
+    },
+    {
+      "answer": "GAMEPLAY_SKILL",
+      "pred": "GAMEPLAY_SKILL",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5845
+    },
+    {
+      "answer": "GAMEPLAY_SKILL",
+      "pred": "GAMEPLAY_SKILL",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5826
+    },
+    {
+      "answer": "GAMEPLAY_SKILL",
+      "pred": "GAMEPLAY_SKILL",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.58
+    },
+    {
+      "answer": "GAMEPLAY_SKILL",
+      "pred": "GAMEPLAY_SKILL",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5753
+    },
+    {
+      "answer": "GAMEPLAY_DAMAGE",
+      "pred": "GAMEPLAY_DAMAGE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8197
+    },
+    {
+      "answer": "GAMEPLAY_DAMAGE",
+      "pred": "GAMEPLAY_DAMAGE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6362
+    },
+    {
+      "answer": "GAMEPLAY_DAMAGE",
+      "pred": "GAMEPLAY_DAMAGE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6258
+    },
+    {
+      "answer": "GAMEPLAY_DAMAGE",
+      "pred": "GAMEPLAY_SKILL",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.5794
+    },
+    {
+      "answer": "GAMEPLAY_DUNGEON",
+      "pred": "GAMEPLAY_DUNGEON",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6236
+    },
+    {
+      "answer": "GAMEPLAY_DUNGEON",
+      "pred": "GAMEPLAY_DUNGEON",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8359
+    },
+    {
+      "answer": "GAMEPLAY_DUNGEON",
+      "pred": "GAMEPLAY_DUNGEON",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.771
+    },
+    {
+      "answer": "GAMEPLAY_DUNGEON",
+      "pred": "GAMEPLAY_DUNGEON",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.7394
+    },
+    {
+      "answer": "GAMEPLAY_MATCH",
+      "pred": "GAMEPLAY_MATCH",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5719
+    },
+    {
+      "answer": "GAMEPLAY_MATCH",
+      "pred": "GAMEPLAY_MATCH",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.577
+    },
+    {
+      "answer": "GAMEPLAY_MATCH",
+      "pred": "GAMEPLAY_MATCH",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5442
+    },
+    {
+      "answer": "GAMEPLAY_MATCH",
+      "pred": "GAMEPLAY_MATCH",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5585
+    },
+    {
+      "answer": "QUEST_STUCK",
+      "pred": "QUEST_STUCK",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5979
+    },
+    {
+      "answer": "QUEST_STUCK",
+      "pred": "GAMEPLAY_DUNGEON",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.6138
+    },
+    {
+      "answer": "QUEST_STUCK",
+      "pred": "QUEST_STUCK",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5833
+    },
+    {
+      "answer": "QUEST_STUCK",
+      "pred": "QUEST_STUCK",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8198
+    },
+    {
+      "answer": "QUEST_REWARD",
+      "pred": "QUEST_REWARD",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6158
+    },
+    {
+      "answer": "QUEST_REWARD",
+      "pred": "QUEST_REWARD",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.842
+    },
+    {
+      "answer": "QUEST_REWARD",
+      "pred": "QUEST_REWARD",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6615
+    },
+    {
+      "answer": "QUEST_REWARD",
+      "pred": "QUEST_REWARD",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8482
+    },
+    {
+      "answer": "ACTIVITY_RULE",
+      "pred": "ACTIVITY_RULE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8309
+    },
+    {
+      "answer": "ACTIVITY_RULE",
+      "pred": "ACTIVITY_RULE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5756
+    },
+    {
+      "answer": "ACTIVITY_RULE",
+      "pred": "ACTIVITY_RULE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5736
+    },
+    {
+      "answer": "ACTIVITY_RULE",
+      "pred": "ACTIVITY_RULE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5703
+    },
+    {
+      "answer": "PAY_NOT_ARRIVED",
+      "pred": "PAY_NOT_ARRIVED",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.7248
+    },
+    {
+      "answer": "PAY_NOT_ARRIVED",
+      "pred": "PAY_NOT_ARRIVED",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6693
+    },
+    {
+      "answer": "PAY_NOT_ARRIVED",
+      "pred": "PAY_NOT_ARRIVED",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5881
+    },
+    {
+      "answer": "PAY_NOT_ARRIVED",
+      "pred": "PAY_NOT_ARRIVED",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.7286
+    },
+    {
+      "answer": "PAY_DOUBLE",
+      "pred": "PAY_DOUBLE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8654
+    },
+    {
+      "answer": "PAY_DOUBLE",
+      "pred": "PAY_DOUBLE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5835
+    },
+    {
+      "answer": "PAY_DOUBLE",
+      "pred": "PAY_DOUBLE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8522
+    },
+    {
+      "answer": "PAY_DOUBLE",
+      "pred": "PAY_DOUBLE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8319
+    },
+    {
+      "answer": "PAY_PRODUCT",
+      "pred": "PAY_PRODUCT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.7162
+    },
+    {
+      "answer": "PAY_PRODUCT",
+      "pred": "PAY_NOT_ARRIVED",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.549
+    },
+    {
+      "answer": "PAY_PRODUCT",
+      "pred": "PAY_PRODUCT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5745
+    },
+    {
+      "answer": "PAY_PRODUCT",
+      "pred": "PAY_PRODUCT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5942
+    },
+    {
+      "answer": "ACC_LOGIN",
+      "pred": "ACC_LOGIN",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.7694
+    },
+    {
+      "answer": "ACC_LOGIN",
+      "pred": "CLIENT_CRASH",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.7614
+    },
+    {
+      "answer": "ACC_LOGIN",
+      "pred": "ACC_LOGIN",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5584
+    },
+    {
+      "answer": "ACC_LOGIN",
+      "pred": "ACC_LOGIN",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.7212
+    },
+    {
+      "answer": "ACC_BAN",
+      "pred": "ACC_BAN",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.843
+    },
+    {
+      "answer": "ACC_BAN",
+      "pred": "ACC_BAN",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5904
+    },
+    {
+      "answer": "ACC_BAN",
+      "pred": "ACC_BAN",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.7333
+    },
+    {
+      "answer": "ACC_BAN",
+      "pred": "ACC_BAN",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5577
+    },
+    {
+      "answer": "ACC_LOST",
+      "pred": "ACC_LOST",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5737
+    },
+    {
+      "answer": "ACC_LOST",
+      "pred": "OTHER",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.4834
+    },
+    {
+      "answer": "ACC_LOST",
+      "pred": "ACC_LOST",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5845
+    },
+    {
+      "answer": "ACC_LOST",
+      "pred": "ACC_LOST",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5629
+    },
+    {
+      "answer": "UI_LAYOUT",
+      "pred": "UI_LAYOUT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.7203
+    },
+    {
+      "answer": "UI_LAYOUT",
+      "pred": "UI_LAYOUT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6842
+    },
+    {
+      "answer": "UI_LAYOUT",
+      "pred": "UI_LAYOUT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.7489
+    },
+    {
+      "answer": "UI_LAYOUT",
+      "pred": "UI_LAYOUT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6019
+    },
+    {
+      "answer": "UI_MODEL",
+      "pred": "UI_MODEL",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5824
+    },
+    {
+      "answer": "UI_MODEL",
+      "pred": "UI_MODEL",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5809
+    },
+    {
+      "answer": "UI_MODEL",
+      "pred": "UI_MODEL",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5524
+    },
+    {
+      "answer": "UI_MODEL",
+      "pred": "UI_MODEL",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5425
+    },
+    {
+      "answer": "UI_ANIM",
+      "pred": "UI_ANIM",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5507
+    },
+    {
+      "answer": "UI_ANIM",
+      "pred": null,
+      "ok": false,
+      "hallucinated": false,
+      "confidence": null
+    },
+    {
+      "answer": "UI_ANIM",
+      "pred": "CLIENT_LAG",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.5815
+    },
+    {
+      "answer": "UI_ANIM",
+      "pred": "QUEST_REWARD",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.5085
+    },
+    {
+      "answer": "SOC_CHAT",
+      "pred": "SOC_CHAT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6762
+    },
+    {
+      "answer": "SOC_CHAT",
+      "pred": "SOC_CHAT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6321
+    },
+    {
+      "answer": "SOC_CHAT",
+      "pred": "SOC_CHAT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6057
+    },
+    {
+      "answer": "SOC_CHAT",
+      "pred": "SOC_CHAT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.6485
+    },
+    {
+      "answer": "SOC_FRIEND",
+      "pred": "QUEST_REWARD",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.8397
+    },
+    {
+      "answer": "SOC_FRIEND",
+      "pred": "SOC_FRIEND",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5736
+    },
+    {
+      "answer": "SOC_FRIEND",
+      "pred": "SOC_CHAT",
+      "ok": false,
+      "hallucinated": false,
+      "confidence": 0.7689
+    },
+    {
+      "answer": "SOC_FRIEND",
+      "pred": "SOC_FRIEND",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.5728
+    }
+  ]
+}

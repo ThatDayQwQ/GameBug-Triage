@@ -1,0 +1,191 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "total": 20,
+  "correct": 20,
+  "accuracy": 1.0,
+  "hallucinated": 0,
+  "hallucination_rate": 0.0,
+  "errors": 0,
+  "details": [
+    {
+      "case_id": "k001",
+      "gold": "CLIENT_CRASH",
+      "pred": "CLIENT_CRASH",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8687,
+      "error": null
+    },
+    {
+      "case_id": "k002",
+      "gold": "CLIENT_LAG",
+      "pred": "CLIENT_LAG",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8398,
+      "error": null
+    },
+    {
+      "case_id": "k003",
+      "gold": "CLIENT_FREEZE",
+      "pred": "CLIENT_FREEZE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8996,
+      "error": null
+    },
+    {
+      "case_id": "k004",
+      "gold": "CLIENT_INSTALL",
+      "pred": "CLIENT_INSTALL",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8986,
+      "error": null
+    },
+    {
+      "case_id": "k005",
+      "gold": "NET_DISCONNECT",
+      "pred": "NET_DISCONNECT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8687,
+      "error": null
+    },
+    {
+      "case_id": "k006",
+      "gold": "NET_LATENCY",
+      "pred": "NET_LATENCY",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8088,
+      "error": null
+    },
+    {
+      "case_id": "k007",
+      "gold": "NET_LOGIN_TIMEOUT",
+      "pred": "NET_LOGIN_TIMEOUT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8649,
+      "error": null
+    },
+    {
+      "case_id": "k008",
+      "gold": "GAMEPLAY_SKILL",
+      "pred": "GAMEPLAY_SKILL",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8689,
+      "error": null
+    },
+    {
+      "case_id": "k009",
+      "gold": "GAMEPLAY_DAMAGE",
+      "pred": "GAMEPLAY_DAMAGE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8673,
+      "error": null
+    },
+    {
+      "case_id": "k010",
+      "gold": "GAMEPLAY_DUNGEON",
+      "pred": "GAMEPLAY_DUNGEON",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8997,
+      "error": null
+    },
+    {
+      "case_id": "k011",
+      "gold": "GAMEPLAY_MATCH",
+      "pred": "GAMEPLAY_MATCH",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8686,
+      "error": null
+    },
+    {
+      "case_id": "k012",
+      "gold": "QUEST_STUCK",
+      "pred": "QUEST_STUCK",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.898,
+      "error": null
+    },
+    {
+      "case_id": "k013",
+      "gold": "QUEST_REWARD",
+      "pred": "QUEST_REWARD",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8517,
+      "error": null
+    },
+    {
+      "case_id": "k014",
+      "gold": "ACTIVITY_RULE",
+      "pred": "ACTIVITY_RULE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.898,
+      "error": null
+    },
+    {
+      "case_id": "k015",
+      "gold": "PAY_NOT_ARRIVED",
+      "pred": "PAY_NOT_ARRIVED",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8995,
+      "error": null
+    },
+    {
+      "case_id": "k016",
+      "gold": "PAY_DOUBLE",
+      "pred": "PAY_DOUBLE",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8994,
+      "error": null
+    },
+    {
+      "case_id": "k017",
+      "gold": "ACC_LOGIN",
+      "pred": "ACC_LOGIN",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8982,
+      "error": null
+    },
+    {
+      "case_id": "k018",
+      "gold": "ACC_BAN",
+      "pred": "ACC_BAN",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8675,
+      "error": null
+    },
+    {
+      "case_id": "k019",
+      "gold": "UI_LAYOUT",
+      "pred": "UI_LAYOUT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.896,
+      "error": null
+    },
+    {
+      "case_id": "k020",
+      "gold": "SOC_CHAT",
+      "pred": "SOC_CHAT",
+      "ok": true,
+      "hallucinated": false,
+      "confidence": 0.8688,
+      "error": null
+    }
+  ]
+}

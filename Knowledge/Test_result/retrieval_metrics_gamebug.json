@@ -1,0 +1,16 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "pure_vector": {
+    "hit_rate": 0.8,
+    "mrr": 0.8,
+    "hits": 16,
+    "n": 20
+  },
+  "hybrid": {
+    "hit_rate": 1.0,
+    "mrr": 1.0,
+    "hits": 20,
+    "n": 20
+  },
+  "note": "按内容匹配评分；旧版用 text 字段读 BM25 结果导致指标低估（旧值 70%→80%）"
+}

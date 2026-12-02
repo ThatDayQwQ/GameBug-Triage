@@ -33,8 +33,8 @@ from datetime import datetime
 
 import httpx
 
-JAVA_URL = "http://localhost:8072/chat/stream"
-PY_URL = "http://localhost:8000/chat/stream"
+JAVA_URL = "http://192.168.100.128:8072/chat/stream"
+PY_URL = "http://192.168.100.128:8000/chat/stream"
 OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                        "Test_result")
 
@@ -52,10 +52,10 @@ def build_payload(target: str, question: str, session_id: str) -> dict:
     if target == "java":
         # Java ChatRequest: 驼峰; userId 由 ThreadLocal 登录态注入, 不需传
         return {"sessionId": session_id, "question": question,
-                "collectionName": "gamebug_kb"}
+                "collectionName": "gamebug_spec"}
     # Python ChatRequest: 下划线
     return {"session_id": session_id, "user_id": 9999, "question": question,
-            "collection_name": "gamebug_kb"}
+            "collection_name": "gamebug_spec"}
 
 
 async def fire_once(client: httpx.AsyncClient, url: str, headers: dict,

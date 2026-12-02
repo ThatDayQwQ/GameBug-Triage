@@ -1,0 +1,20 @@
+{"question": "玩家反馈：进入副本加载到 90% 黑屏，重进无效。发生在深渊回廊 / Android / 1.8.3。这个问题应该归为什么分类？", "answer": "CLIENT_CRASH", "case_id": "k001", "category_code": "CLIENT_CRASH", "title": "副本加载黑屏", "source_file": "case_k001"}
+{"question": "玩家反馈：打团时帧率掉到 20，操作延迟但客户端没退出。发生在团战 / iOS / 1.8.3。这个问题应该归为什么分类？", "answer": "CLIENT_LAG", "case_id": "k002", "category_code": "CLIENT_LAG", "title": "团战掉帧", "source_file": "case_k002"}
+{"question": "玩家反馈：打开背包后整个界面点不动，只能强制关闭进程。发生在背包界面 / PC / 1.8.2。这个问题应该归为什么分类？", "answer": "CLIENT_FREEZE", "case_id": "k003", "category_code": "CLIENT_FREEZE", "title": "背包卡死", "source_file": "case_k003"}
+{"question": "玩家反馈：更新到 1.8.3 卡在 60% 不动。发生在版本更新 / Android / 1.8.3。这个问题应该归为什么分类？", "answer": "CLIENT_INSTALL", "case_id": "k004", "category_code": "CLIENT_INSTALL", "title": "更新卡进度", "source_file": "case_k004"}
+{"question": "玩家反馈：副本中反复弹出重连提示，断线后能连回。发生在深渊回廊 / Android / 1.8.3。这个问题应该归为什么分类？", "answer": "NET_DISCONNECT", "case_id": "k005", "category_code": "NET_DISCONNECT", "title": "副本反复重连", "source_file": "case_k005"}
+{"question": "玩家反馈：延迟 500ms，技能放不出来，网络波动。发生在竞技场 / PC / 1.8.3。这个问题应该归为什么分类？", "answer": "NET_LATENCY", "case_id": "k006", "category_code": "NET_LATENCY", "title": "高延迟", "source_file": "case_k006"}
+{"question": "玩家反馈：进游戏一直转圈后提示连接超时。发生在登录阶段 / Android / 1.8.3。这个问题应该归为什么分类？", "answer": "NET_LOGIN_TIMEOUT", "case_id": "k007", "category_code": "NET_LOGIN_TIMEOUT", "title": "登录超时", "source_file": "case_k007"}
+{"question": "玩家反馈：大招按了没有反应，技能 CD 不转。发生在战斗 / iOS / 1.8.3。这个问题应该归为什么分类？", "answer": "GAMEPLAY_SKILL", "case_id": "k008", "category_code": "GAMEPLAY_SKILL", "title": "技能无响应", "source_file": "case_k008"}
+{"question": "玩家反馈：暴击伤害显示负数，数值异常。发生在战斗 / PC / 1.8.2。这个问题应该归为什么分类？", "answer": "GAMEPLAY_DAMAGE", "case_id": "k009", "category_code": "GAMEPLAY_DAMAGE", "title": "伤害数值异常", "source_file": "case_k009"}
+{"question": "玩家反馈：通关副本后结算界面卡住，奖励没进背包。发生在副本结算 / Android / 1.8.3。这个问题应该归为什么分类？", "answer": "GAMEPLAY_DUNGEON", "case_id": "k010", "category_code": "GAMEPLAY_DUNGEON", "title": "结算卡住", "source_file": "case_k010"}
+{"question": "玩家反馈：排位一直匹配不到对手，等待超过 5 分钟。发生在排位赛 / iOS / 1.8.3。这个问题应该归为什么分类？", "answer": "GAMEPLAY_MATCH", "case_id": "k011", "category_code": "GAMEPLAY_MATCH", "title": "匹配不到人", "source_file": "case_k011"}
+{"question": "玩家反馈：击杀 10 只怪的任务计数不涨，任务无法完成。发生在主线任务 / Android / 1.8.3。这个问题应该归为什么分类？", "answer": "QUEST_STUCK", "case_id": "k012", "category_code": "QUEST_STUCK", "title": "任务计数不涨", "source_file": "case_k012"}
+{"question": "玩家反馈：主线任务完成但没弹奖励，背包没收到物品。发生在主线任务 / PC / 1.8.3。这个问题应该归为什么分类？", "answer": "QUEST_REWARD", "case_id": "k013", "category_code": "QUEST_REWARD", "title": "奖励未发放", "source_file": "case_k013"}
+{"question": "玩家反馈：限时活动入口消失，找不到活动页面。发生在活动中心 / Android / 1.8.3。这个问题应该归为什么分类？", "answer": "ACTIVITY_RULE", "case_id": "k014", "category_code": "ACTIVITY_RULE", "title": "活动入口消失", "source_file": "case_k014"}
+{"question": "玩家反馈：充值 328 月卡支付成功但游戏内没到账。发生在商城充值 / iOS / 1.8.3。这个问题应该归为什么分类？", "answer": "PAY_NOT_ARRIVED", "case_id": "k015", "category_code": "PAY_NOT_ARRIVED", "title": "充值未到账", "source_file": "case_k015"}
+{"question": "玩家反馈：充值一次被扣了两笔钱，订单重复。发生在商城充值 / Android / 1.8.2。这个问题应该归为什么分类？", "answer": "PAY_DOUBLE", "case_id": "k016", "category_code": "PAY_DOUBLE", "title": "重复扣款", "source_file": "case_k016"}
+{"question": "玩家反馈：PC 端提示验证失败，账号密码正确但登不上。发生在登录 / PC / 1.8.3。这个问题应该归为什么分类？", "answer": "ACC_LOGIN", "case_id": "k017", "category_code": "ACC_LOGIN", "title": "登录验证失败", "source_file": "case_k017"}
+{"question": "玩家反馈：没违规却被封号 30 天，需要申诉。发生在账号 / Android / 1.8.3。这个问题应该归为什么分类？", "answer": "ACC_BAN", "case_id": "k018", "category_code": "ACC_BAN", "title": "误封申诉", "source_file": "case_k018"}
+{"question": "玩家反馈：角色界面按钮被遮挡，点不到。发生在角色界面 / iOS / 1.8.3。这个问题应该归为什么分类？", "answer": "UI_LAYOUT", "case_id": "k019", "category_code": "UI_LAYOUT", "title": "界面遮挡", "source_file": "case_k019"}
+{"question": "玩家反馈：公会频道发不出消息，聊天功能异常。发生在公会聊天 / Android / 1.8.3。这个问题应该归为什么分类？", "answer": "SOC_CHAT", "case_id": "k020", "category_code": "SOC_CHAT", "title": "聊天发送失败", "source_file": "case_k020"}
